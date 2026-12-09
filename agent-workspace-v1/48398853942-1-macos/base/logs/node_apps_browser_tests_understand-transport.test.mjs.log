@@ -1,0 +1,47 @@
+✔ creation, unsupported methods, invalid params and pre-abort never spawn (3.287792ms)
+✔ fixed host launch uses minimal env, inherited stdio only and result-only replies (1.91575ms)
+✔ unsafe runtime paths fail closed without a process (0.555542ms)
+✔ default 180-second and explicit 300-second run requests outlast 30-second RPCs (0.812792ms)
+✔ adapter run deadline starts after bounded startup (0.567458ms)
+✔ signal plus explicit cancel share an ACK while the original run waits for terminal (0.7065ms)
+✔ direct cancel without signal also bounds a missing original terminal reply (0.55575ms)
+✔ graceful close is idempotent and waits without killing an exited host (0.431583ms)
+✔ ignored graceful shutdown waits one second, kills, and bounds hostile wait (1.317ms)
+✔ startup timeout rejects promptly and cleans a late child without writing (0.342625ms)
+✔ immediate close suppresses a queued startup before spawn begins (0.129292ms)
+✔ abort during sole deferred startup does not spawn again just to cancel (0.391416ms)
+✔ one aborted startup waiter does not discard another caller sharing startup (0.322542ms)
+✔ startup failure disposes malformed returned child interfaces (0.233125ms)
+✔ partial frames and envelopes with missing, extra or unexpected IDs retire all pending (1.888375ms)
+✔ split JSON replies and buffered stdout preceding process exit are consumed (1.394666ms)
+✔ exited host with a pipe held open settles all pending after a bounded drain (0.435625ms)
+✔ UTF-8 request cap is enforced before spawn, including multibyte data (1.115291ms)
+✔ output caps count UTF-8 bytes, cover complete whitespace frames, and honor caller result limits (10.693459ms)
+✔ frame cap applies per line rather than to a combined valid read chunk (6.50125ms)
+✔ seventh outstanding call is rejected before write; concurrent run IDs cannot collide (1.189875ms)
+✔ host envelope errors expose typed code without diagnostic text; write failure retires (0.505084ms)
+✔ close and abort microtasks cannot write after retiring a ready host (1.032542ms)
+✔ host request budget retires before sending a 1025th envelope and a later call can restart (29.55475ms)
+✔ typed run faults disclose false before writes and conservatively true after an attempt (1.382792ms)
+✔ byte-shaped pipes are required; readString-only children are retired without writes (0.33175ms)
+✔ split UTF-8 lead chunks are not EOF and Unicode following frames remain bound to their RPC IDs (0.550042ms)
+✔ invalid or EOF-truncated raw UTF-8 retires all pending without replacement decoding (0.540583ms)
+✔ raw frame flooding counts incomplete bytes before they produce decoded text (1.937083ms)
+✔ stderr has independent fatal decoding and a raw-byte budget without exposing diagnostics (1.238417ms)
+✔ late cancellation followed by fragmented Unicode success retains no controller document (11.41375ms)
+✔ retirement force-closes descendant-held raw output pipes even after host wait resolves (0.313416ms)
+✔ a throwing output close cannot prevent the other close; hanging closes remain bounded (0.369583ms)
+✔ trusted inactive or throwing authority performs zero spawn/write (0.197083ms)
+✔ authority revoked before deferred startup suppresses spawn (0.12325ms)
+✔ delayed startup propagates initiating authority and cleans a revoked late child without writes (1.944417ms)
+✔ ready host checks each owner after ensureHost and immediately before write; another owner can reuse it (0.504583ms)
+✔ revoked initiating owner does not bind a reused host; cancel still reaches the already-owned run (0.329875ms)
+✔ default Subprocess adapter consumes private authority and passes only Gecko options (0.431625ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 156.644875

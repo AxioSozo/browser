@@ -1,0 +1,46 @@
+✔ one trusted shortcut opens the doorhanger after a privacy precheck; untrusted commands do nothing (5.63875ms)
+✔ Copy: the trusted click sends one exact request through the core; the clipboard gets the bounded context; the return target is native (4.270833ms)
+✔ an untrusted Copy click copies nothing and ends the session (0.661334ms)
+✔ an unticked selection (the default): no selected text is read and none is copied; no selection means the opt-in is disabled (1.748125ms)
+✔ a page with a password field is refused at the precheck: no doorhanger, nothing read, nothing copied (1.373375ms)
+✔ sensitive sites, non-web pages, Chromium tabs and private windows are refused before any content query (1.673166ms)
+✔ navigation, including a same-document one, ends the session; the old doorhanger cannot copy (2.226208ms)
+✔ navigation while capturing discards the capture; nothing is copied and the change is said calmly (1.85525ms)
+✔ a process swap (new frameLoader), another principal, container or space while copying discards everything (8.512167ms)
+✔ while the capture awaits, another selected tab or browser without any TabSelect delivery discards everything (3.786916ms)
+✔ the final copy boundary itself rechecks the selected tab, selected browser and frameLoader synchronously (2.373791ms)
+✔ only a known live tab with its native permanentKey and frameLoader is offered; unknown state reads nothing (1.01125ms)
+✔ the tab's own window is its native Node.documentGlobal: foreign, missing or ownerGlobal-only tabs are never offered (2.895167ms)
+✔ the final clipboard guard checks project authority synchronously: a change just before the write copies nothing (0.659ms)
+✔ a project write while copying ends it at once; unknown authority at open is read again, and a different project is refused (1.390542ms)
+✔ an unprojected page copies with project null; never an invented one (0.604625ms)
+✔ Cancel, Escape-equivalent removal, tab switch and tab close end the session without a copy (0.955167ms)
+✔ the context menu reads nothing on opening, shows only for eligible pages, and its trusted command opens the doorhanger (0.439541ms)
+✔ teardown removes the shortcut, the menu item, the doorhanger template and every listener; a pending session ends (1.965875ms)
+✔ synthetic agent: an ordinary browser shows no test action and never asks the factory; Copy stays the default (1.157166ms)
+✔ synthetic agent: one fresh trusted click asks the factory once; only its own adapter and configuration reach the core (1.378417ms)
+✔ synthetic agent: absent or invalid admission is said as unavailable; nothing launches, copies or falls back (1.19375ms)
+✔ synthetic agent: a navigation, swap without an event, frameLoader or project change during the factory await closes it unused (5.710542ms)
+✔ synthetic agent: the same changes while the native dispatch awaits make isActive false before dispatch (3.240667ms)
+✔ synthetic agent: Cancel, dismissal, tab close and teardown close the fixture; a late factory answer is closed unused (3.051333ms)
+✔ synthetic agent: an uncertain launch is said as uncertain and never copied; unavailable and cancelled stay distinct (6.42775ms)
+✔ synthetic agent: early clicks, a background window and an unprojected page request nothing (2.581208ms)
+✔ synthetic agent with the actual root factory and terminal adapter: the session's isActive guards the real dispatch (19.355375ms)
+✔ synthetic agent: refused before anything for private, stale or password pages; the copy guards are unchanged (2.063333ms)
+✔ superseded: a cancelled old factory answering after a newer copy or hand-off never replaces that newer result (3.70125ms)
+✔ superseded: an old uncertain launch settling while a new composer is open leaves it alone, then is said once nothing newer shows (1.311583ms)
+✔ superseded: an old uncertain launch waits behind a newer result and never clears it (1.194792ms)
+✔ current session: a late cancellation and a late uncertainty are still said for the newest request (0.672542ms)
+✔ with the console owner: console errors are offered unticked; unticked copies none and reads none (0.886625ms)
+✔ ticked at the trusted Copy: the owner's records of exactly this tab and document, sanitized and bounded, under both authorities (1.98175ms)
+✔ ticked console errors: nothing is copied when the native console authority changes (0.630792ms)
+✔ ticked console errors: nothing is copied when the owner refuses the read (0.860666ms)
+✔ with the console owner, a page of no project cannot tick console errors, and a navigation still ends the session (0.536958ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 189.396459

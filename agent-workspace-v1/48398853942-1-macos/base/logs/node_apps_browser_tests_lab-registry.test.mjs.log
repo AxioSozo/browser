@@ -1,0 +1,44 @@
+✔ a well-formed experiment and a well-formed graduated feature have no problems (2.300125ms)
+✔ an entry that is not a plain object is one problem only (0.363ms)
+✔ id: lowercase words with single dashes, starting with a letter, at most 40 characters (1.040083ms)
+✔ title: one trimmed line of 1 to 60 characters (0.296667ms)
+✔ pitch: one trimmed line of at most 200 characters ending in . ! or ? (0.56475ms)
+✔ howToTry: 1 to 3 steps, each one trimmed line of at most 140 characters (0.7445ms)
+✔ group: one of the Lab's groups (or the groups passed in) (0.578833ms)
+✔ variantOf: absent, null or the shape of an experiment id (0.327125ms)
+✔ needs: some of claude-code, codex, antigravity without repeats, or none alone (0.214ms)
+✔ module: a .sys.mjs file directly in chrome/lab/ or in one lowercase folder there (0.772166ms)
+✔ module: every one of the Lab's own module names is refused (0.347709ms)
+✔ RESERVED_MODULES names every .sys.mjs file of the Lab itself in chrome/lab/ (0.686459ms)
+✔ installer: the export name install<Something> (0.455791ms)
+✔ graduated: exactly { pref, default, live } with an existing axiosozo.* pref outside the Lab's own (0.626917ms)
+✔ a graduated feature has no Lab module or installer, and needs neither (0.330417ms)
+✔ unknown fields are each reported, alongside the other problems (0.398583ms)
+✔ buildRegistry freezes plain descriptors with variantOf, family and copies of the lists (1.931666ms)
+✔ buildRegistry leaves out a broken entry and a duplicate id, naming each, and keeps the rest (0.431792ms)
+✔ buildRegistry: a list that is not an array is an empty registry (0.317708ms)
+✔ buildRegistry keeps an experiment with an unknown or own variantOf on its own, with a problem (0.481625ms)
+✔ buildRegistry finds a variantOf cycle and keeps those experiments on their own (0.362791ms)
+✔ buildRegistry computes the family through a chain of variants, in any list order (0.281167ms)
+✔ the real experiment list has no problems and nothing is left out (0.337458ms)
+✔ every real experiment's switch is declared off in defaults.yaml and its module is in chrome/lab/ (1.23425ms)
+✔ labPref and labIdFromPref round-trip, and foreign pref names are no experiment (0.341334ms)
+✔ switchOf and isEnabled: a Lab switch is off when unset; a graduated one uses its own pref and default (0.622375ms)
+✔ listForPage lists every experiment with its switch from the prefs, graduated ones with their own (0.912625ms)
+✔ listForPage defaults to the real registry (0.250625ms)
+✔ listForPage shows the code of a failure seen in a window, never for a graduated feature (2.883458ms)
+✔ setEnabledFromPage writes only the experiment's own switch and answers with the new list (0.557834ms)
+✔ setEnabledFromPage: turning one variant on turns the rest of its family off first, and nothing else (0.542333ms)
+✔ setEnabledFromPage refuses an unknown id, a non-boolean and missing prefs with fixed codes, writing nothing (1.714375ms)
+✔ setEnabledFromPage starts afresh: either toggle clears a stale problem, and what the windows report meanwhile is in its answer (1.3035ms)
+✔ setEnabledFromPage: a clean-up that fails while the Lab page turns the experiment off stays visible on the page (0.353584ms)
+✔ setEnabledFromPage clears the experiment's problems in every window, and only that experiment's (0.739125ms)
+✔ clientStatusForPage asks the platform, checking only for check: true (0.43275ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.758541

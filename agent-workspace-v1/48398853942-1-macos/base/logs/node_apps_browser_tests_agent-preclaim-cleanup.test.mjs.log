@@ -1,0 +1,25 @@
+✔ post-acquire release failure retains an unbound claim, blocks reuse and reaches explicit Endpoint.stop (9.476542ms)
+✔ a successful pre-claim release preserves the original refusal and does not retain a claim (0.982042ms)
+✔ a failure arising during an explicit stop is retained for the next stop, not retried in the same stop (4.326541ms)
+✔ pre-ack malformed reply retains the exact owned child after close and kill acknowledgements (6.917833ms)
+✔ pre-ack EOF, oversized reply and helper error retain unresolved ownership; owned exit preserves each original error (0.719333ms)
+✔ pre-ack watchdog retains a hanging child through Endpoint.stop without any bind (3.589417ms)
+✔ pending raw spawn is retained after the watchdog; its late child is cleaned on the same owned handle (4.874375ms)
+✔ late actual spawn rejection proves no child, but deadline rejection alone does not (2.047459ms)
+✔ an indefinitely pending spawn remains owned through bounded retries and never starts another helper (2.271417ms)
+✔ only an issued retained snapshot can retry pre-claim cleanup; unrelated releases are never invoked (2.62775ms)
+✔ provisional release before launch prevents launch and has no actual-exit receipt (0.16325ms)
+✔ rejected or malformed raw wait keeps a pre-ack owner unresolved even after usability loss (0.480166ms)
+✔ native guard watchdog publishes a late raw lock child to retained ownership before proxy construction (2.565333ms)
+✔ native proof watchdog cannot spawn after cancellation and records no-child separately from owned exit (0.665125ms)
+✔ native installed-helper mutation fails admission before spawn or retention (0.182333ms)
+✔ categorical ownership diagnostics have no native effects and never count kill or close as exit (5.76475ms)
+✔ service retains the original configuration after failed unbound cleanup and blocks replacement (2.995667ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.438667

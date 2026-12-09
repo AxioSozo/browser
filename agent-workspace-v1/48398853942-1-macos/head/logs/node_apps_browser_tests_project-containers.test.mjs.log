@@ -1,0 +1,44 @@
+✔ browser assigns and persists identity; same project has no duplicate creation (3.978166ms)
+✔ simultaneous ensures serialize and different projects receive different identities (4.213458ms)
+✔ two projects routing the same origin use separate cookie identities (3.075541ms)
+✔ unconfirmed suggested shared sites stay in the project identity (0.870167ms)
+✔ only confirmed shared-site patterns use the trusted space default (3.148416ms)
+✔ revoking confirmation affects the next route without changing the project identity (1.441959ms)
+✔ private, unknown privacy and container-disabled requests have no mutation (1.90925ms)
+✔ caller cannot pass IDs, projects, names, account labels or identity metadata (1.129792ms)
+✔ public uint32 identity boundaries fail closed including reserved UINT32_MAX (1.7045ms)
+✔ a nonzero default must exist as a public identity (1.042958ms)
+✔ known public mapping survives controller restart (0.681167ms)
+✔ missing or private in-range stored mappings are replaced by browser assignment (2.124625ms)
+✔ duplicate project mappings never silently share their jar (0.922042ms)
+✔ failed persistence retains a private retry hint and never routes unsaved identity (1.832708ms)
+✔ project removal during persistence fails and never removes container data (0.64825ms)
+✔ CAS rejects concurrent mapping changes instead of overwriting them (0.558417ms)
+✔ refresh uses trusted presentation callback; account labels stay untouched (0.570042ms)
+✔ invalid, privileged and credential URLs cause no identity allocation (0.236333ms)
+✔ Gecko adapter calls fixed pinned service signatures and exposes no removal (0.268667ms)
+✔ adapter rejects legacy-only color, unknown metadata and control-character names (0.120708ms)
+✔ adapter refuses non-public, mismatched and reserved identity replies (0.082958ms)
+✔ shared-site revocation during identity checks changes the resolved route (0.306458ms)
+✔ disabling containers during presentation preparation prevents creation (0.15325ms)
+✔ project removal during routing identity checks prevents a returned plan (0.189625ms)
+✔ trusted deletion observation detaches mapping without clearing identity data (0.364958ms)
+✔ identity reset clears all associations and cannot silently adopt reused IDs (0.3575ms)
+✔ failed reset persistence keeps routing blocked until cleanup succeeds (0.28075ms)
+✔ deletion revokes an already running route before observer cleanup completes (0.412292ms)
+✔ reset stays blocked when a stale assignment callback leaves associations uncleared (0.153792ms)
+✔ disabled routing reads no identity metadata and allocates nothing (0.105208ms)
+✔ stale deletion cleanup fails instead of treating its old mapping as detached (0.653ms)
+✔ reset during created-identity lookup cannot republish a stale retry hint (0.26575ms)
+✔ reset during awaited presentation cannot modify a reused identity (0.216084ms)
+✔ mapping change during presentation prevents old-identity mutation (0.205208ms)
+✔ reserved or otherwise invalid persisted identity records reject before browser side effects (0.786166ms)
+✔ the last public identity remains a valid saved ownership mapping (0.173917ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 163.560083

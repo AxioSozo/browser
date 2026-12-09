@@ -1,0 +1,40 @@
+✔ provider-specific prefs fail closed without a typed true value (1.922708ms)
+✔ unknown providers never read prefs, resolve paths, or spawn a helper (1.401958ms)
+✔ store sends synthetic secrets only on stdin with fixed provider selector and minimal environment (0.778084ms)
+✔ key validation uses UTF-8 byte boundaries and rejects C0/DEL without spawning (0.367ms)
+✔ only canonical reviewed project build roots produce the fixed helper path (0.57075ms)
+✔ presence only uses exists, reports missing, and returns frozen status with no output text (0.619167ms)
+✔ remove is permitted with missing/disabled prefs and missing items are already removed (0.270208ms)
+✔ helper refusals and raw spawn/pipe errors become fixed codes without exposing text (0.336584ms)
+✔ combined helper output is byte capped, discarded, and the child is reaped (0.173167ms)
+✔ timeout kills and reaps owned helper; cancellation sends no secret after startup abort (4.216459ms)
+✔ pre-abort causes no path checks or child; in-flight abort reaps helper and removes listeners (0.73025ms)
+✔ spawn deadline is bounded and a child returned after timeout is reaped without writing secret (0.661125ms)
+✔ native runtime initialization failures are normalized before reaching direct callers (0.371792ms)
+✔ every cleanup action starts even when APIs fail and cleanup waiting has its own bound (0.645458ms)
+✔ late helper verification after timeout or abort cannot spawn or transmit a secret (0.921292ms)
+✔ output-cap and reader failures force-close every pipe even when killing rejects (0.379333ms)
+✔ static reader root takes precedence with the same fixed namespace and no build-root lookup (0.299125ms)
+✔ absent or empty static reader root keeps the existing build-root fallback (0.2045ms)
+✔ malformed explicit static root never falls back or verifies or spawns (0.875584ms)
+✔ static environment lookup failure is a fixed refusal with no fallback or helper (0.111542ms)
+✔ synthetic omitted runtime refuses all native key operations before subprocess import or file checks (0.202291ms)
+✔ production omitted runtime keeps fixed default paths and provider selector (0.304291ms)
+✔ explicit fake runtime remains usable in a synthetic process with no native lookup or imports (0.152167ms)
+✔ native split UTF-8 output continues through empty decoded prefixes and counts exact raw bytes (0.238333ms)
+✔ native raw bytes enforce the shared stdout stderr cap even after split or invalid UTF-8 (0.240875ms)
+✔ native EOF requires a genuine zero-byte ArrayBuffer rather than null strings or views (0.449917ms)
+✔ native raw reader failures still force-close pipes and wait when kill rejects (0.29275ms)
+✔ native raw reader timeout and abort settle bounded cleanup and reap owned child (2.89575ms)
+✔ privileged surface authority fails closed before helper resolution (0.470042ms)
+✔ surface revocation during helper verification prevents dispatch (0.419083ms)
+✔ a child arriving for a revoked surface is cleaned without writing its key (0.35625ms)
+✔ revocation after input dispatch cannot report success or promise rollback (0.177833ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.675458

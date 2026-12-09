@@ -1,0 +1,26 @@
+✔ listLab takes no parameters; setLabEnabled exactly { id, enabled }; getLabClients an optional boolean check (4.761417ms)
+✔ a bad request reaches no Lab module at all (0.819625ms)
+✔ listLab reads the Lab with the browser's prefs only and answers through labReply (0.941459ms)
+✔ setLabEnabled turns a switch through the Lab with the browser's prefs and answers through labReply (0.564792ms)
+✔ setLabEnabled refuses a private, unknown or other window and a page that is gone, before the Lab is asked (0.57775ms)
+✔ getLabClients: finding the clients works from any page; checking them needs a normal window (0.616083ms)
+✔ getLabClients maps a missing or failing client check to LAB_UNAVAILABLE and passes the actor's own refusals (0.53675ms)
+✔ Lab errors map to fixed codes: UNKNOWN_EXPERIMENT, INVALID_PARAMS and UNAVAILABLE pass, anything else is LAB_UNAVAILABLE (0.809541ms)
+✔ a Lab module that is missing, fails to load or lacks its functions is LAB_UNAVAILABLE for every method (0.609625ms)
+✔ labReply rebuilds the Lab state from closed primitives only (0.408083ms)
+✔ labReply keeps at most 16 groups and looks at the first 64 experiments only (1.860542ms)
+✔ labReply carries every code the Lab can produce: needs, problems and the real list unchanged (1.324792ms)
+✔ labClientsReply always answers the three clients in order, unknown ones as broken (0.784333ms)
+✔ labClientsReply drops paths, raw output, unknown capabilities, odd versions and long or control-character text (0.661958ms)
+✔ through the actor: the real Lab registry, the browser's prefs and the window's privacy decide (1.4675ms)
+✔ through the actor: a Lab module that cannot load is LAB_UNAVAILABLE, and the actor keeps answering (0.302833ms)
+✔ getProviderStatus: refresh is an optional boolean, passed through; a refresh (it runs the offline check) needs a normal window (0.271083ms)
+✔ AI & keys: the capability-check states have tones and the summary says how the cards were read (0.217542ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113.123084
