@@ -324,6 +324,19 @@ class WorkspaceService {
     fail("UNAVAILABLE", "the agent workspace has no browser window");
   }
 
+  // The person can close the last window (on macOS the browser keeps running without one, for instance
+  // after a sign-in). Agents then get a new window instead of an error. One opening at a time.
+  #opening = null;
+  async #windowReady() {
+    try { return this.#window(); } catch (error) { if (error.code !== "UNAVAILABLE") throw error; }
+    this.#opening ??= (async () => {
+      const { BrowserWindowTracker } = ChromeUtils.importESModule("resource:///modules/BrowserWindowTracker.sys.mjs");
+      await BrowserWindowTracker.promiseOpenWindow({ private: false });
+    })().finally(() => { this.#opening = null; });
+    await this.#opening;
+    return this.#window();
+  }
+
   // ── connections and sessions ──────────────────────────────────────────────
   #connected(connection, closed) {
     if (this.#connections.size >= LIMITS.connections) { connection.close(); closed(); return; }
@@ -901,7 +914,7 @@ class WorkspaceService {
     const uri = this.#checkUrl(params.url ?? "about:blank");
     const identity = this.#resolveIdentity(session, params);
     this.#identities.touch(identity);
-    const window = this.#window();
+    const window = await this.#windowReady();
     const { gBrowser } = window;
     let tab;
     this.#creating++;
@@ -1258,7 +1271,7 @@ class WorkspaceService {
   }
 
   /** Opens the human's sign-in tab for a site and identity. One open request per (identity, site). */
-  openLogin({ url, site, identity, reason = "", session = null, show = false }) {
+  async openLogin({ url, site, identity, reason = "", session = null, show = false }) {
     const host = hostOf(site || url);
     let login = [...this.#logins.values()].find(item => item.state === "waiting" && item.site === host && item.identity.key === identity.key);
     if (!login) {
@@ -1270,7 +1283,8 @@ class WorkspaceService {
         login.resolvedAt = Date.now();
         login.message = `the agent browser runs without a window, so nobody can sign in here. Ask the person to run: axiosozo-agent login ${host}${identity.key === "default" ? "" : ` --identity ${JSON.stringify(identity.name)}`} (the browser restarts with a window and again when they are done; your pages are reopened and reloaded each time)`;
       } else {
-        const window = this.#window();
+        let window;
+        try { window = await this.#windowReady(); } catch (error) { this.#logins.delete(login.id); throw error; }
         this.#creating++;
         let tab;
         try {
@@ -1387,7 +1401,7 @@ class WorkspaceService {
       frameOf: (...args) => this.#frameOf(...args), mayUse: (...args) => this.#mayUse(...args), identityView: (...args) => this.#identityView(...args),
       resolveIdentity: (...args) => this.#resolveIdentity(...args), cookieIdentity: (...args) => this.#cookieIdentity(...args),
       loginView: (...args) => this.#loginView(...args), resolveLogin: (...args) => this.#resolveLogin(...args), endSession: (...args) => this.#endSession(...args),
-      window: () => this.#window(), focus: (...args) => this.#focus(...args), metrics: () => this.#metrics, notify: () => this.#notify(),
+      window: () => this.#window(), windowReady: () => this.#windowReady(), focus: (...args) => this.#focus(...args), metrics: () => this.#metrics, notify: () => this.#notify(),
       headless: this.#headless, saveNow: () => this.#saveNow() };
   }
 }
@@ -1546,7 +1560,7 @@ const METHODS = {
   }),
 
   // Sign-in
-  "login.request": plain(function (session, params) {
+  "login.request": plain(async function (session, params) {
     const { _ } = this;
     let identity;
     let url = params.url;
@@ -1556,7 +1570,7 @@ const METHODS = {
       url ??= page.browser.currentURI?.spec;
     } else identity = _.resolveIdentity(session, { identity: params.identity });
     if (!params.site && !url) throw new WorkspaceError("INVALID_PARAMS", "site or url is required");
-    const login = this.openLogin({ url, site: params.site, identity, reason: params.reason, session });
+    const login = await this.openLogin({ url, site: params.site, identity, reason: params.reason, session });
     return { ..._.loginView(login), ...(login.message ? { message: login.message } : {}) };
   }),
   "login.wait": plain(async function (session, params) {
@@ -1592,7 +1606,7 @@ const METHODS = {
 const ADMIN = {
   "status": function () { return this.status(); },
   "metrics": function () { return { calls: this._.metrics().slice(-500) }; },
-  "window.show": function () { return { shown: this.showWindow() }; },
+  "window.show": async function () { await this._.windowReady(); return { shown: this.showWindow() }; },
   "sessions.disconnect": async function (params) {
     const session = this._.sessions.get(String(params.session));
     if (!session) throw new WorkspaceError("NOT_FOUND", "no such session");
@@ -1664,10 +1678,10 @@ const ADMIN = {
     if (!record) throw new WorkspaceError("UNKNOWN_IDENTITY", "no such identity");
     return { identity: record.name, values: false, cookies: this._.identities.cookies(record, { domain: params.domain, values: false }) };
   },
-  "login.open": function (params) {
+  "login.open": async function (params) {
     const record = this._.identities.find(String(params.identity ?? "default"));
     if (!record) throw new WorkspaceError("UNKNOWN_IDENTITY", "no such identity");
-    const login = this.openLogin({ url: params.url, site: params.site, identity: record, reason: params.reason ?? "", show: true });
+    const login = await this.openLogin({ url: params.url, site: params.site, identity: record, reason: params.reason ?? "", show: true });
     return { ...this._.loginView(login), ...(login.message ? { message: login.message } : {}) };
   },
   "login.list": function () { return { requests: [...this._.logins.values()].map(login => this._.loginView(login)) }; },

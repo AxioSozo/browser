@@ -257,14 +257,18 @@ export async function main(argv = process.argv.slice(2), { out = line => console
             if (open.size) await new Promise(resolve => setTimeout(resolve, 700));
           }
           if (open.size) { out("Still waiting after 30 minutes; the window closes now."); code = 1; }
-          // Record what the sites say now, so `auth status` and the reminders are right.
-          const names = wanted.map(item => item.name).filter(Boolean);
-          if (names.length) {
-            const { results } = await checkSites({ home, names, identity, sites }).catch(() => ({ results: {} }));
-            for (const [name, result] of Object.entries(results)) out(`${name.padEnd(10)} ${result === "in" ? "signed in" : result === "out" ? "not signed in" : "could not tell"}`);
-          }
         }));
       } catch (error) { if (error.code !== "NO_DISPLAY") throw error; throw new Error("signing in needs a display; this machine has none"); }
+      // Record what the sites say now, so `auth status` and the reminders are right. This runs once the browser is
+      // back the way agents use it (no window), so it sees what they will see; with --keep-window, in that window.
+      const names = wanted.map(item => item.name).filter(Boolean);
+      if (names.length && !flags["no-wait"]) {
+        try {
+          await start({ home, app: flags.app, timeoutMs: 60000 });
+          const { results } = await checkSites({ home, names, identity, sites });
+          for (const [name, result] of Object.entries(results)) out(`${name.padEnd(10)} ${result === "in" ? "signed in" : result === "out" ? "not signed in" : "could not tell"}`);
+        } catch (error) { out(`Could not check the sign-ins (${error.message}); run: axiosozo-agent auth check`); }
+      }
       if (!flags["keep-window"] && !flags["no-wait"]) out("Agents can use the sign-in now.");
       return code;
     }

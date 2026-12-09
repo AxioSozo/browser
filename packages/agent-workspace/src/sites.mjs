@@ -12,7 +12,7 @@ export const BUILT_IN_SITES = {
   google: { login: "https://accounts.google.com/", url: "https://myaccount.google.com/", in: "^https://myaccount\\.google\\.com/", out: "accounts\\.google\\.com|google\\.com/account/about",
     domain: "google.com", cookie: "SID" },
   x: { login: "https://x.com/i/flow/login", url: "https://x.com/home",
-    probe: "location.pathname + (document.querySelector('[data-testid=SideNav_AccountSwitcher_Button]') ? ' #account' : '')", in: "#account", out: "^/(login|logout|i/flow)",
+    probe: "location.pathname + (document.querySelector('[data-testid=SideNav_AccountSwitcher_Button], [data-testid=AppTabBar_Notifications_Link], a[href=\\'/notifications\\']') ? ' #account' : '')", in: "#account", out: "^/(login|logout|i/flow)",
     domain: "x.com", cookie: "auth_token" },
   linkedin: { login: "https://www.linkedin.com/login", url: "https://www.linkedin.com/feed/", in: "linkedin\\.com/feed", out: "/(login|authwall|uas/|checkpoint/lg|signup)",
     domain: "linkedin.com", cookie: "li_at" },

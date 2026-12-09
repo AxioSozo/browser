@@ -324,12 +324,15 @@ test("install-app: a self-contained copy, links followed, test programs left out
   writeFileSync(join(resources, "TestArray"), "test");
   writeFileSync(join(macos, "xpcshell"), "test");
   const home = join(dir, "home"), to = join(dir, "Apps", "AxioSozo Agent.app");
+  mkdirSync(join(home, "profile", "startupCache"), { recursive: true });
+  writeFileSync(join(home, "profile", "startupCache", "scriptCache.bin"), "old modules");
   const first = await installApp({ from, to, home });
   assert.equal(first.dropped, 2);
   assert.ok(lstatSync(join(to, "Contents", "MacOS", "XUL")).isFile(), "links are followed");
   assert.equal(readFileSync(join(to, "Contents", "MacOS", "XUL"), "utf8"), "xul");
   assert.ok(!existsSync(join(to, "Contents", "Resources", "TestArray")) && !existsSync(join(to, "Contents", "MacOS", "xpcshell")));
   assert.equal(readConfig(home).app, to);
+  assert.ok(!existsSync(join(home, "profile", "startupCache")), "the module cache is cleared");
   // Again, over the first copy: replaced in place, nothing left beside it.
   writeFileSync(join(build, "libxul"), "xul 2");
   await installApp({ from, to, home });

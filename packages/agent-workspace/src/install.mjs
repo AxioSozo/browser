@@ -10,7 +10,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
-import { agentHome, clearHold, readConfig, readEndpoint, readHold, setHold, supervisorPid, writeConfig } from "./home.mjs";
+import { agentHome, clearHold, paths, readConfig, readEndpoint, readHold, setHold, supervisorPid, writeConfig } from "./home.mjs";
 import { resolveBinary, start, stop } from "./launcher.mjs";
 
 export function defaultAppPlace(env = process.env) {
@@ -73,6 +73,9 @@ export async function installApp({ from, to = defaultAppPlace(), home = agentHom
     if (running) { log("Stopping the agent browser to swap the build; agent tabs are reopened afterwards."); await stop({ home, force: true, hold: false }); }
     if (existsSync(to)) renameSync(to, old);
     renameSync(fresh, to);
+    // The profile keeps compiled chrome modules across starts, keyed by build id: a build whose modules changed
+    // without a new build id would otherwise run the old ones. It is a cache; the next start rebuilds it.
+    rmSync(join(paths(home).profile, "startupCache"), { recursive: true, force: true });
     rmSync(work, { recursive: true, force: true });
     writeConfig(home, { ...readConfig(home), app: to });
   } finally { if (holding) clearHold(home); }
