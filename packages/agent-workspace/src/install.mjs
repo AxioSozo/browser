@@ -51,7 +51,7 @@ export async function installApp({ from, to = defaultAppPlace(), home = agentHom
   if (process.platform === "darwin" && to.endsWith(".app") !== from.endsWith(".app")) throw new Error("copy an .app to a place that ends in .app");
   // Kept beside the target (same volume, so the swap is a rename) under the same name.
   const work = join(dirname(to), `.axiosozo-install-${basename(to)}`), fresh = join(work, "new", basename(to)), old = join(work, "old", basename(to));
-  rmSync(work, { recursive: true, force: true });
+  rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   mkdirSync(dirname(fresh), { recursive: true });
   mkdirSync(dirname(old), { recursive: true });
   log(`Copying ${from} (links followed) …`);
@@ -76,9 +76,11 @@ export async function installApp({ from, to = defaultAppPlace(), home = agentHom
     // The profile keeps compiled chrome modules across starts, keyed by build id: a build whose modules changed
     // without a new build id would otherwise run the old ones. It is a cache; the next start rebuilds it.
     rmSync(join(paths(home).profile, "startupCache"), { recursive: true, force: true });
-    rmSync(work, { recursive: true, force: true });
     writeConfig(home, { ...readConfig(home), app: to });
   } finally { if (holding) clearHold(home); }
+  // The old copy goes last, and its leftovers never fail the install: macOS may still touch files in it for a moment.
+  try { rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); }
+  catch (error) { log(`Could not remove all of ${work} (${error.code}); it can be deleted by hand.`); }
   if (running && !supervised) await start({ home });
   const size = process.platform === "win32" ? null : run("du", ["-sh", to]).stdout.split(/\s/)[0];
   return { to, dropped, size, restarted: running, binary: resolveBinary(to) };
