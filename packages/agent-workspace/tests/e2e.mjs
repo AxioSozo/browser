@@ -7,7 +7,7 @@
 //                      [--transport tcp] [--home <dir>] [--out <result.json>] [--only <regex>] [--purge] [--keep]
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync, statSync } from "node:fs";
 import { tmpdir, platform, release, cpus, totalmem } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve as resolvePath } from "node:path";
 import { WorkspaceClient } from "../src/client.mjs";
 import { proxyPrefs } from "../src/home.mjs";
 import { restart, start, stop } from "../src/launcher.mjs";
@@ -579,7 +579,7 @@ try {
     browser: launch.endpoint.app, transport: launch.endpoint.transport, headless: launch.endpoint.headless,
     host: { platform: platform(), release: release(), cpus: cpus().length, memoryGiB: Math.round(totalmem() / 2 ** 30), node: process.version },
     metrics: metricsBeforeRestart ?? status?.metrics ?? null, results };
-  if (flags.out) writeFileSync(flags.out, JSON.stringify(summary, null, 2) + "\n");
+  if (flags.out) { mkdirSync(dirname(resolvePath(flags.out)), { recursive: true }); writeFileSync(flags.out, JSON.stringify(summary, null, 2) + "\n"); }
   if (summary.metrics) {
     console.log("\nmethod                     calls  errors   p50    p95    max (ms)");
     for (const row of summary.metrics.slice(0, 14)) console.log(`${row.method.padEnd(26)} ${String(row.calls).padStart(5)} ${String(row.errors).padStart(7)} ${String(row.p50).padStart(5)} ${String(row.p95).padStart(6)} ${String(row.max).padStart(6)}`);
