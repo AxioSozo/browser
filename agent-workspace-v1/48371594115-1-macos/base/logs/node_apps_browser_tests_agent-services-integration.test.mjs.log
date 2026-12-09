@@ -1,0 +1,37 @@
+AxioSozo: deleted container still mapped; project links wait for a retry SYNTHETIC_WRITE_FAILURE
+AxioSozo: deleted container still mapped; project links wait for a retry SYNTHETIC_WRITE_FAILURE
+AxioSozo: container reset not saved; project links wait for a retry SYNTHETIC_WRITE_FAILURE
+✔ construction and window registration start nothing; first use creates one channel that only loads the guarded cache (15.469084ms)
+✔ a routing mutation invalidates before its first await; only the final quiescent scope refreshes, never an intermediate snapshot (5.62675ms)
+✔ the guarded loader refuses a write that started and settled inside its read, even with nothing pending (6.124833ms)
+✔ a failed write keeps the original error and the last committed authority; a failing refresh cannot mask a result (2.906041ms)
+✔ enabling while a project write is pending is refused without any native admission; an explicit retry then listens (7.404625ms)
+✔ a deleted container's whole cleanup is one scope: nested assignment and verification never refresh early (7.562208ms)
+✔ a failed deletion cleanup stays quarantined after its writes settle, until a tracked retry succeeds (7.365583ms)
+✔ an older failed deletion attempt cannot latch over a newer successful one (3.7395ms)
+✔ a failed container reset blocks authority until a tracked reset retry succeeds; invalid observer ids change nothing (3.49125ms)
+✔ handoff authority: captured at quiescence, checked synchronously, refused while pending; no project only when none matches (3.803833ms)
+✔ handoff authority is refused for a private window (0.519291ms)
+✔ presenters: only registered normal windows; approval goes to the most recent one with the project's name; Deny and Allow (5.584791ms)
+✔ private-only presenters: a bridge request is denied without any prompt; closing the last normal window cancels its prompt (5.27925ms)
+✔ approval expires after 55 s as a denial and aborts the presentation (2.65925ms)
+✔ status reports: parsed records reach the home, attention and the most recent normal presenter; never another root (11.123584ms)
+✔ home re-entrancy: a write to this project started from an expiry callback during the home read refuses the stale home (3.992417ms)
+✔ home re-entrancy: a write to another project keeps this home's own mark but revokes the activity cache: activity is null (5.274625ms)
+✔ home re-entrancy: without any callback write the home and its activity read normally (3.381625ms)
+✔ hook settings only for a normal window while listening; diagnostics keep counts and booleans only; shutdown closes the channel (6.980834ms)
+✔ a native start failure is reported honestly and an explicit retry starts it; disable stops it (2.028625ms)
+✔ no verified hook builder means no hook settings, never a constructed fallback (1.457292ms)
+✔ plugin settings: a normal window while listening; the builder gets exactly the agent and the channel's own socket; stale answers are refused (5.457667ms)
+✔ without a verified bridge builder no plugin settings are constructed (2.43775ms)
+✔ the tools owner: registered once with its shutdown; its fixed capabilities reach the endpoint state; tools install into the channel (4.777ms)
+✔ approval for tools is the channel's own predicate: pending, denied, revoked and read-ended sessions are not approved (3.766417ms)
+✔ project.info for tools: names, roots, environment links and integrations from the validated cache; never account labels (6.945208ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 298.361084
