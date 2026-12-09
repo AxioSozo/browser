@@ -1,0 +1,138 @@
+# Agent workspace (docs/AGENT_WORKSPACE.md) on Linux without GPU and on Windows.
+#
+# No AxioSozo build is needed: the same browser-side modules are loaded into a
+# stock Zen 1.24.2b (Gecko 160) through its autoconfig hook
+# (`axiosozo-agent overlay install`), and the end-to-end suite drives that
+# browser through the MCP server, against a local fixture server only.
+# No provider or model calls, no secrets, no sign-ins.
+name: Agent workspace
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - apps/browser/chrome/workspace/**
+      - packages/agent-workspace/**
+      - .github/workflows/agent-workspace.yml
+  pull_request:
+    branches: [dev, cloud/integration]
+    paths:
+      - apps/browser/chrome/workspace/**
+      - packages/agent-workspace/**
+      - .github/workflows/agent-workspace.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-workspace-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  ZEN_VERSION: 1.24.2b
+  ZEN_LINUX_SHA256: bcf7e43160ecfe5f29953ed2a984e7a8028a58f2ec0e3114d36bb904d5f5ce80
+  ZEN_WINDOWS_SHA256: bd53e63028b84fd77a4c734873d485d98b59921f4a6a6617cb654b2f9f1585bc
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node --version && node --test packages/agent-workspace/tests/unit.test.mjs
+
+  linux:
+    # Standard GitHub runner: 4 vCPU, 16 GB, no GPU, no display.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Runner
+        run: |
+          uname -a; nproc; free -h; node --version
+          ls /dev/dri 2>/dev/null || echo "no /dev/dri (no GPU)"
+          echo "DISPLAY=${DISPLAY:-none}"
+      - name: Stock Zen ${{ env.ZEN_VERSION }}
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/zen.tar.xz" "https://github.com/zen-browser/desktop/releases/download/$ZEN_VERSION/zen.linux-x86_64.tar.xz"
+          echo "$ZEN_LINUX_SHA256  $RUNNER_TEMP/zen.tar.xz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/zen-app" && tar -xJf "$RUNNER_TEMP/zen.tar.xz" -C "$RUNNER_TEMP/zen-app"
+          # A stock browser must not update itself in the middle of a run.
+          mkdir -p "$RUNNER_TEMP/zen-app/zen/distribution"
+          echo '{"policies":{"DisableAppUpdate":true}}' > "$RUNNER_TEMP/zen-app/zen/distribution/policies.json"
+          echo "APP=$RUNNER_TEMP/zen-app/zen" >> "$GITHUB_ENV"
+      - name: Load the agent workspace into it
+        run: node packages/agent-workspace/bin/axiosozo-agent.mjs overlay install --app "$APP"
+      - name: End to end, no window, unix socket
+        run: node packages/agent-workspace/tests/e2e.mjs --app "$APP" --mode headless --home "$RUNNER_TEMP/h-unix" --out "$RUNNER_TEMP/results/linux-headless-unix.json"
+      - name: End to end, no window, TCP
+        if: ${{ !cancelled() }}
+        run: node packages/agent-workspace/tests/e2e.mjs --app "$APP" --mode headless --transport tcp --home "$RUNNER_TEMP/h-tcp" --out "$RUNNER_TEMP/results/linux-headless-tcp.json"
+      - name: End to end, window under Xvfb
+        if: ${{ !cancelled() }}
+        run: xvfb-run -a -s "-screen 0 1440x900x24" node packages/agent-workspace/tests/e2e.mjs --app "$APP" --mode window --home "$RUNNER_TEMP/h-window" --out "$RUNNER_TEMP/results/linux-window.json"
+      - name: Keeper (crash recovery, stop/start, sign-in window)
+        if: ${{ !cancelled() }}
+        run: xvfb-run -a -s "-screen 0 1440x900x24" node packages/agent-workspace/tests/keeper.mjs --app "$APP" --home "$RUNNER_TEMP/h-keeper"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() }}
+        with:
+          name: agent-workspace-linux
+          path: |
+            ${{ runner.temp }}/results
+            ${{ runner.temp }}/h-*/browser.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Stock Zen ${{ env.ZEN_VERSION }}
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "zen.installer.exe"
+          Invoke-WebRequest -Uri "https://github.com/zen-browser/desktop/releases/download/$env:ZEN_VERSION/zen.installer.exe" -OutFile $installer
+          $hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:ZEN_WINDOWS_SHA256) { throw "zen.installer.exe: sha256 $hash" }
+          # The installer is a 7-Zip archive; unpacking it installs nothing.
+          $unpacked = Join-Path $env:RUNNER_TEMP "zen-unpacked"
+          7z x $installer "-o$unpacked" -y | Out-Null
+          $exe = Get-ChildItem $unpacked -Recurse -Filter zen.exe | Select-Object -First 1
+          if (-not $exe) { throw "no zen.exe in the installer" }
+          # A stock browser must not update itself in the middle of a run.
+          New-Item -ItemType Directory -Force (Join-Path $exe.DirectoryName "distribution") | Out-Null
+          '{"policies":{"DisableAppUpdate":true}}' | Out-File -FilePath (Join-Path $exe.DirectoryName "distribution\policies.json") -Encoding ascii
+          "APP=$($exe.DirectoryName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Load the agent workspace into it
+        run: node packages/agent-workspace/bin/axiosozo-agent.mjs overlay install --app "$env:APP"
+      - name: End to end, no window, TCP
+        run: node packages/agent-workspace/tests/e2e.mjs --app "$env:APP" --mode headless --transport tcp --home "$env:RUNNER_TEMP\h-tcp" --out "$env:RUNNER_TEMP\results\windows-headless-tcp.json"
+      - name: End to end, window
+        if: ${{ !cancelled() }}
+        run: node packages/agent-workspace/tests/e2e.mjs --app "$env:APP" --mode window --transport tcp --home "$env:RUNNER_TEMP\h-window" --out "$env:RUNNER_TEMP\results\windows-window.json"
+      - name: Keeper (crash recovery, stop/start, sign-in window)
+        if: ${{ !cancelled() }}
+        run: node packages/agent-workspace/tests/keeper.mjs --app "$env:APP" --home "$env:RUNNER_TEMP\h-keeper"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() }}
+        with:
+          name: agent-workspace-windows
+          path: |
+            ${{ runner.temp }}/results
+            ${{ runner.temp }}/h-*/browser.log
+          if-no-files-found: ignore
+          retention-days: 14
