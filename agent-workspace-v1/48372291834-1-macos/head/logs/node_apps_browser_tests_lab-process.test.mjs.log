@@ -1,0 +1,21 @@
+✔ the supervisor runs the client in its own process group and escalates interrupt → TERM → KILL (0.912417ms)
+✔ findOnPath takes the first executable file and skips relative or odd folders (0.432709ms)
+✔ launchFor runs a binary itself and a Node script with the Node it was installed for (0.865583ms)
+✔ readLines splits across chunks, keeps UTF-8 split across reads, skips an over-long line and stops a flood (1.725583ms)
+✔ startSupervised starts /bin/sh with the fixed script and the client's argv, environment not inherited (0.686791ms)
+✔ a run delivers lines, keeps a stderr tail and reports its exit (0.396459ms)
+✔ stop in pipe mode: the interrupt first, stdin closes, the supervisor is signalled only after the grace (8.190459ms)
+✔ stop in lease mode closes the lease at once; the kill is only a late fallback; kill() is immediate (2.499084ms)
+✔ too much output ends the run (0.364708ms)
+✔ runOnce closes stdin, collects both outputs and kills on timeout (1.243667ms)
+✔ scratch folders: 0700 per run, 0600 files, removed when done and on the next start (0.747625ms)
+✔ small helpers (3.765708ms)
+✔ an executable found through a symlink is reported as its PATH entry (0.1265ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.715667
