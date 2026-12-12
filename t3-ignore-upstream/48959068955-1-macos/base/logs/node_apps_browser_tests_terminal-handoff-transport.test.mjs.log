@@ -1,0 +1,23 @@
+✔ facade consumes a valid receipt byte-by-byte through genuine raw EOF (4.49225ms)
+✔ policy verifier consumes a valid receipt byte-by-byte through genuine raw EOF (1.455208ms)
+✔ every split Unicode stderr prefix is drained to actual EOF for both consumers (1.833625ms)
+✔ neither consumer acknowledges before a split Unicode stderr stream reaches EOF (3.246625ms)
+✔ valid facade receipt followed by incomplete or malformed UTF8 is uncertain at raw EOF (1.60675ms)
+✔ valid policy receipt followed by incomplete or malformed UTF8 never verifies (0.735792ms)
+✔ malformed or incomplete stderr after dispatch remains uncertain with no second launch (0.730834ms)
+✔ policy malformed or incomplete stderr fails closed and closes all owned pipes (0.633917ms)
+✔ facade receipt raw cap admits exact16384 bytes and denies16385 (0.686083ms)
+✔ policy receipt raw cap admits exact1024 bytes and denies1025 (0.360458ms)
+✔ both raw stderr caps admit exactly16384 Unicode bytes and refuse16385 (0.61275ms)
+✔ decoded-only pipes are refused without readString fallback (0.762792ms)
+✔ cancelled facade retains uncertainty while a raw Unicode sequence is pending (1.565917ms)
+✔ cancelled raw policy reader force-closes owned pipes and caps hanging wait (0.7925ms)
+✔ cancelled late raw-policy child is reaped without starting any pipe read (0.499875ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72.90475

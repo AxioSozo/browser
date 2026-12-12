@@ -1,0 +1,45 @@
+✔ construction is inert and requires explicit storage ACK and exclusive-writer contracts (1.851417ms)
+✔ confirmation is required before any store or native access (0.410125ms)
+✔ durable intent precedes native preferences and terminal ACK precedes the result (4.589583ms)
+✔ failed pre-intent ACK causes zero native preference writes and blocks later choices (1.150208ms)
+✔ native recovery is retained synchronously and persisted before returning a partial result (3.339666ms)
+✔ terminal persistence failure blocks without reapplying native writes (2.845166ms)
+✔ persisted partial recovery rehydrates and cannot mutate before exact-sequence resolution (3.722833ms)
+✔ resolution intent ACK precedes native clear and terminal ACK precedes owner unblock (3.431ms)
+✔ successful operations preserve high-water sequences before a later native failure (3.6765ms)
+✔ user setting drift while intent is awaited prevents native writes and releases stale ownership (1.613834ms)
+✔ state/result is checked against actual preferences after terminal persistence await (1.694833ms)
+✔ newer settings during resolution await reject stale RESTORED without overwriting them (3.195833ms)
+✔ failed resolution-intent ACK never clears native recovery (4.892875ms)
+✔ failed terminal resolution ACK keeps owner blocked even after native clear (2.757583ms)
+✔ callback failure still leaves the already-acknowledged intent and actual changes visible (1.190083ms)
+✔ corrupt/unavailable storage is never overwritten and never permits native mutation (0.369084ms)
+✔ credential/OHTTP presence and policy locks block changes without persisting protected values (0.350875ms)
+✔ schema rejects malformed journals, unknown fields, getters and mismatched safety plans (3.166333ms)
+✔ sole-writer loss during awaited intent blocks all native preference writes (0.522791ms)
+✔ declining an unowned first-run offer persists only state and accesses no preferences (0.193959ms)
+✔ busy barrier holds queued choices until the current terminal ACK (1.967875ms)
+✔ crash before native call leaves durable INTENT uncertain even when prefs match the old snapshot (1.749291ms)
+✔ crash after partial native writes before recovery save leaves INTENT uncertain without adopting ownership (2.40775ms)
+✔ caller request mutation across awaited load cannot change the captured choice (0.785208ms)
+✔ caller resolution mutation across awaited save cannot change the recorded outcome (2.887708ms)
+✔ unchanged MODE drift during a URI-only write is detected after the terminal ACK (0.817583ms)
+✔ clear-only restore drift during terminal save is detected without adopting user settings (2.074083ms)
+✔ custom array prototypes cannot execute inherited validation or serialization hooks (1.438792ms)
+✔ repeated observer removal failures retain one shared handle and block new adapters (1.453ms)
+✔ own-data snapshots ignore proxy value hooks when capturing a request (0.831375ms)
+✔ zero-mutation confirmation refreshes actual status after terminal save drift (0.328125ms)
+✔ RESTORED resolution releases original ownership if settings drift during its terminal save (4.061833ms)
+✔ bounded storage can retain the largest plausible Unicode recovery and resolution records (14.157208ms)
+✔ observed Settings drift permanently releases ownership before a later same-value choice (1.035833ms)
+✔ startup Settings drift disowns only metadata and never restores user preferences (1.383125ms)
+✔ status disown-save failure refreshes actual metadata and blocks further writes (1.403042ms)
+✔ untrusted request/lease failures expose only fixed error codes (0.303583ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 165.622459

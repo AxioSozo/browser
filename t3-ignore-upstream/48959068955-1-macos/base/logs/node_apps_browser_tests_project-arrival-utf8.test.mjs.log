@@ -1,0 +1,24 @@
+✔ native 2/3/4-byte scalars split byte by byte preserve the entire CWD (4.893292ms)
+✔ a decoded-empty UTF-8 lead is not raw EOF and cannot authorize early metadata (1.062542ms)
+✔ legacy decoded-only pipes fail closed and are retired (1.148083ms)
+✔ malformed UTF-8 CWD cannot be converted to another folder (2.249291ms)
+✔ truncated stdout scalar at raw EOF rejects before any metadata (0.345958ms)
+✔ truncated stderr scalar rejects even with complete successful stdout (0.274833ms)
+✔ valid split Unicode stderr drains without leaking into an offer (0.650083ms)
+✔ 1MiB stdout cap includes raw bytes cumulatively across all four commands (3.611ms)
+✔ 16KiB stderr cap includes raw bytes cumulatively across commands (0.761667ms)
+✔ BOM bytes count against the raw stderr budget (0.281459ms)
+✔ abort after a UTF-8 lead closes pending raw pipes, kills and waits (0.248208ms)
+✔ deadline after decoded-empty lead does not wait for raw EOF (11.702333ms)
+✔ normal exit still drains all buffered raw Unicode before completion (1.228834ms)
+✔ raw pipe read failure is retired without any metadata (0.651959ms)
+✔ late native child after abort is still adopted, closed, killed and waited (2.035375ms)
+✔ 64-byte UID-local raw cap retires an overlong stream before blocked stderr (0.859375ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.293375

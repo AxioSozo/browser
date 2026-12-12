@@ -1,0 +1,26 @@
+✔ listLab takes no parameters; setLabEnabled exactly { id, enabled }; getLabClients an optional boolean check (7.554459ms)
+✔ a bad request reaches no Lab module at all (0.616541ms)
+✔ listLab reads the Lab with the browser's prefs only and answers through labReply (0.555708ms)
+✔ setLabEnabled turns a switch through the Lab with the browser's prefs and answers through labReply (1.068125ms)
+✔ setLabEnabled refuses a private, unknown or other window and a page that is gone, before the Lab is asked (2.85025ms)
+✔ getLabClients: finding the clients works from any page; checking them needs a normal window (1.440166ms)
+✔ getLabClients maps a missing or failing client check to LAB_UNAVAILABLE and passes the actor's own refusals (0.410333ms)
+✔ Lab errors map to fixed codes: UNKNOWN_EXPERIMENT, INVALID_PARAMS and UNAVAILABLE pass, anything else is LAB_UNAVAILABLE (4.794458ms)
+✔ a Lab module that is missing, fails to load or lacks its functions is LAB_UNAVAILABLE for every method (2.715667ms)
+✔ labReply rebuilds the Lab state from closed primitives only (1.569ms)
+✔ labReply keeps at most 16 groups and looks at the first 64 experiments only (0.63775ms)
+✔ labReply carries every code the Lab can produce: needs, problems and the real list unchanged (1.930667ms)
+✔ labClientsReply always answers the three clients in order, unknown ones as broken (1.079583ms)
+✔ labClientsReply drops paths, raw output, unknown capabilities, odd versions and long or control-character text (0.996791ms)
+✔ through the actor: the real Lab registry, the browser's prefs and the window's privacy decide (4.015208ms)
+✔ through the actor: a Lab module that cannot load is LAB_UNAVAILABLE, and the actor keeps answering (1.149958ms)
+✔ getProviderStatus: refresh is an optional boolean, passed through; a refresh (it runs the offline check) needs a normal window (1.17075ms)
+✔ AI & keys: the capability-check states have tones and the summary says how the cards were read (0.996083ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 168.7325

@@ -1,0 +1,32 @@
+✔ construction is inert; omitted limit alone defaults to thirty (2.012458ms)
+✔ snapshot and initial history are immutable copies; duplicate calls count separately (0.409084ms)
+✔ actual configured zero, reductions and increases are read synchronously (0.130292ms)
+✔ hour boundary expires only calls outside the rolling hour (0.117208ms)
+✔ future calls are retained and prohibit rollback reservations (0.230708ms)
+✔ high-water clock prevents reopening history after expiry then rollback (0.13425ms)
+✔ rollback during transaction leaves history unchanged (0.187375ms)
+✔ interleaved Promise jobs share one atomic thirty-call limit (0.701041ms)
+✔ nested mutation fails before callback and cannot double spend (0.342791ms)
+✔ clock and limit callback reentrancy cannot obtain mutation authority (0.515584ms)
+✔ limit reduction during callback is checked before commit (0.149375ms)
+✔ entry ceiling prevents a reentrant increase from enlarging that transaction (0.180375ms)
+✔ candidate cannot refund, reorder, replace or append more than one current call (0.412375ms)
+✔ callback throw or rejected asynchronous contract never commits (0.920125ms)
+✔ passive closed data validation never evaluates accessors (0.892417ms)
+✔ unreadable or invalid current limit never silently defaults (0.355416ms)
+✔ actual checkpoints adapter reserves once and failed dispatch has no refund path (0.222375ms)
+✔ older trusted checkpoint timestamp is stamped at owner reservation time (0.080041ms)
+✔ actual watch adapter shares owner with site rules and constructor handoff guard (7.840542ms)
+✔ site reservation while watch opens wins the last shared slot (1.894708ms)
+✔ watch pending reply consumes a slot and uncertain write never refunds it (3.737083ms)
+✔ production watch authorization remains closed with zero budget/native/host work (0.316958ms)
+✔ per-request onSending cannot replace the trusted constructor hook (1.12475ms)
+✔ rejected canonical native Promise callbacks are denied without unhandled rejection (5.171167ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.948042
