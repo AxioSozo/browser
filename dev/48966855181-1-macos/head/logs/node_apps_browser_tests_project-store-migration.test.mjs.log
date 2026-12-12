@@ -1,0 +1,19 @@
+✔ v1 source requires persistence after context links migrate to project records (4.013042ms)
+✔ v2 source and legacy empty stores require persistence (0.501458ms)
+✔ v3 source with v2 records and default document do not require persistence (0.392459ms)
+✔ mixed v3/v1 source requires persistence even though migrated document is v3 (0.458ms)
+✔ migration never changes timestamps in contexts, v1 records or v2 records (0.861584ms)
+✔ existing v2 profile metadata survives mixed-record migration (0.637792ms)
+✔ valid frozen input stays untouched and migration output remains deeply frozen (1.976959ms)
+✔ invalid stores throw before a caller can mark persistence and preserve raw input (0.707875ms)
+✔ null and undefined are invalid inputs rather than missing-file defaults (0.194333ms)
+✔ core migration runs before provenance inspection; its output is returned unchanged (0.2355ms)
+✔ normalization in current-version records does not mark persistence (0.242833ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.582125

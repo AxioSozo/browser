@@ -1,0 +1,23 @@
+✔ ordinary success close never signals a numeric PGID or the retained child (4.230084ms)
+✔ ordinary nonzero close never signals a numeric PGID or the retained child (0.533208ms)
+✔ ordinary signal exit close never signals a numeric PGID or the retained child (0.401875ms)
+✔ close alone never tries group cleanup even if fake retained exit fields are still null (0.39775ms)
+✔ cancel after leader exit settles without a close event or descendant signals (0.569625ms)
+✔ cancel while leader is live attempts the group then settles on exit without waiting for inherited pipes (0.426667ms)
+✔ timeout after leader exit settles without a close event or descendant signals (0.345458ms)
+✔ timeout while leader is live attempts the group then settles on exit without waiting for inherited pipes (0.418792ms)
+✔ close after leader exit settles without a close event or descendant signals (0.277875ms)
+✔ close while leader is live attempts the group then settles on exit without waiting for inherited pipes (0.353333ms)
+✔ host exit signals only a retained live leader; known exit is left alone (0.39725ms)
+✔ a leader exit observed during the group attempt suppresses the direct fallback and bounds cancel (0.280541ms)
+✔ a failed group attempt still uses the retained live child fallback (0.223958ms)
+✔ unknown retained exit facts refuse both signals; close still settles the selected timeout (0.207333ms)
+✔ a stopped exited child can advance the queue; its late close cannot remove the next child exit hook (0.376084ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.3195

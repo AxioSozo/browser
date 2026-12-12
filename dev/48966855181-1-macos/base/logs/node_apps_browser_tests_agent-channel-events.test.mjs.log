@@ -1,0 +1,45 @@
+✔ controller publishes immutable hello/pending/approved/closed membership without profile data (7.700917ms)
+✔ controller denial and approval expiry have different fixed reasons and suppress late grants (1.077583ms)
+✔ controller hook/reporting events drain complete report and ack before EOF closure (0.439084ms)
+✔ controller EOF, disconnect, malformed input and idle expiry produce closed snapshots (0.397125ms)
+✔ controller pending and reporting observer revocation prevents subsequent approval/status effects (0.361291ms)
+✔ controller approved observer revocation prevents approval grant or tab effects (0.254666ms)
+✔ controller stop snapshots every removal and rejects callback-created replacement sessions (0.180791ms)
+✔ controller observer exceptions, rejecting promises and hostile thenables cannot alter lifecycle (1.02325ms)
+✔ endpoint emits authoritative immutable disabled/starting/listening/disabled snapshots (0.849041ms)
+✔ endpoint refusal states use only fixed reasons without accepting arbitrary exception content (0.361333ms)
+✔ endpoint handles asynchronous listener loss and rejects stale listener sockets (0.251208ms)
+✔ endpoint synchronous asyncListen failure cannot publish a false listening event (0.158042ms)
+✔ endpoint thrown asyncListen detaches before close and cleans the claim only once (0.7115ms)
+✔ endpoint lock loss resolved or rejected closes listener and publishes one fixed unavailable event (0.266625ms)
+✔ endpoint lock-loss cleanup barrier preserves a newer re-enable and ignores old callbacks (0.184541ms)
+✔ endpoint disable/re-enable during prepare awaits claim cleanup before creating a successor (0.205042ms)
+✔ endpoint cancelled startup failure cannot overwrite disabled and a later disable supersedes pending enable (0.13175ms)
+✔ endpoint starting observer disable prevents all path/server effects (0.079708ms)
+✔ endpoint disabled observer re-enable waits for cleanup and repeated stop does not recurse (0.159875ms)
+✔ endpoint observer exceptions/rejections cannot prevent listen, lock cleanup or disable (0.318417ms)
+✔ composed endpoint lock loss stops approved controller effects and reports matching immutable removals (0.561583ms)
+✔ concurrent enables behind cleanup both await the successor final listening or refusal state (0.317958ms)
+✔ later disable wins over concurrent enables waiting for successor startup (0.200834ms)
+✔ synchronous listener-stop followed by listen throw transfers cleanup exactly once (0.147541ms)
+✔ rejected shutdown cleanup remains owned, rejects stop and blocks rebind until explicit retry succeeds (0.313625ms)
+✔ startup failure plus rejected claim release publishes cleanup failure and never implicitly retries (0.164ms)
+✔ cancelled startup release failure is visible to the original stop and closes its server once (0.19875ms)
+✔ async lock loss with rejected release reports cleanup failure without unhandled rejection (0.1535ms)
+✔ controller shutdown failure still closes listener, reports unavailable and requires successful stop (0.147584ms)
+✔ disable promptly closes the exact bound starting server before deferred verification completes (0.194375ms)
+✔ reentrant controller shutdown failure cannot leave a disabled snapshot while failure is latched (0.759542ms)
+✔ lock rejection during deferred verification is consumed and closes startup before any listen (0.21125ms)
+✔ cancelled startup consumes late lock rejection while retaining deferred cleanup (0.152583ms)
+✔ an already-rejected owned lock is observed before creating or binding a server (0.101792ms)
+✔ synchronous socket accept before listen commitment is rejected even if asyncListen then throws (0.107292ms)
+✔ startup refusal cleanup settling owned lock loss retains the original blocked reason (0.117375ms)
+✔ ordinary shutdown settling the owned release promise never reports external lock loss (0.089708ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.924292

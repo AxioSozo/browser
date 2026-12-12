@@ -1,0 +1,19 @@
+✔ construction is inert, rejects untrusted/relative roots, and owns one closed leaf (0.918375ms)
+✔ explicit provisioning requests private mode and verifies existing directory permissions (0.642875ms)
+✔ missing closed leaf under verified root returns null without reading other files (0.189833ms)
+✔ bounded regular-file read decodes exact fatal UTF-8 and parses through JsonStore (1.13125ms)
+✔ nonregular/broken-symlink metadata and known oversize leaves never reach content read (0.209625ms)
+✔ read failure after regular-file stat is surfaced even if named NotFoundError (0.159792ms)
+✔ growth after stat and invalid UTF-8 fail without accepting an empty document (0.180458ms)
+✔ write ACK requests same-directory overwrite with file flushing and exact UTF-8 byte count (0.222916ms)
+✔ write failures are not swallowed and JsonStore retains its last acknowledged record (0.347ms)
+✔ corrupt owner data never causes an overwrite through the composed store (0.262459ms)
+✔ native byte views from another realm remain valid bounded UTF-8 input (0.727083ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.66425
