@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jvHStQ2199cDCs//imYAvslUYNSkLgtTLSF6EOE66Lc='; style-src 'sha256-FExPBVVCapkUj2D9Mb+rQSKaG/Uw317OuPt95JTQfaw='; img-src 'none'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AXF1 p=A d=00000000 c=0 g=0 n=N s=0 x=0 v=0 f=0 m=0 h=0</title>
+<style>
+html,body{margin:0;padding:0;background:#202020;color:#f0f0f0;forced-color-adjust:none;color-scheme:only light}
+body{font:16px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;min-width:320px}
+#axf-anchors{position:fixed;left:0;top:0;width:320px;height:80px;z-index:2147483647;pointer-events:none}
+#axf-anchors div{position:absolute;width:40px;height:40px}
+main{padding:96px 16px 16px 16px}
+#axf-page{font-size:28px;font-weight:700;margin:0 0 8px 0}
+#axf-counter{font:700 72px/1 Menlo,"Courier New",monospace;margin:0 0 8px 0;font-variant-numeric:tabular-nums}
+#axf-gen,#axf-doc{font:14px/1.4 Menlo,"Courier New",monospace;margin:0}
+#axf-in{font-size:18px;padding:6px;width:260px;margin:12px 0}
+a,button{font-size:18px;color:#9cf}
+button{background:#333;border:1px solid #9cf;padding:6px 12px}
+.axf-hidden{display:none}
+#axf-resume{display:none}
+#axf-resume:target{display:block;position:absolute;top:0;left:580px;width:40px;height:1760px;background:linear-gradient(to bottom,#000 0px,#fff 255px)}
+#axf-option{appearance:none;position:fixed;left:500px;top:0;width:64px;height:36px;margin:0;background:#b04020}
+#axf-option:checked{background:#20c060}
+</style>
+</head>
+<body>
+<div id="axf-anchors" aria-hidden="true"></div>
+<main>
+<h1 id="axf-page">Page A</h1>
+<p id="axf-counter" aria-live="off">0</p>
+<p id="axf-gen">gen 0</p>
+<p id="axf-doc">doc 00000000</p>
+<label for="axf-in">Synthetic marker only:</label><br>
+<input id="axf-in" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text"><br>
+<a id="axf-to-b" href="?p=B">Go to page B</a>
+<button id="axf-back" type="button" class="axf-hidden">Back (history)</button>
+</main>
+<aside id="axf-resume"><input type="checkbox" autocomplete="off" id="axf-option" aria-label="Remember this check in the live document"></aside>
+<script type="application/json" id="axf-spec">
+{
+  "version": "AXF1",
+  "marker": "AXF-SYNTH-7Q4",
+  "tick_ms": 250,
+  "min_viewport_css_px": [320, 80],
+  "title_fields": ["p", "d", "c", "g", "n", "s", "x", "v", "f", "m", "h"],
+  "anchors": [
+    {"name": "static_red",   "x": 0,   "y": 0,  "w": 40, "h": 40, "source": "static", "colors": {"on": "#ff0000"}},
+    {"name": "static_green", "x": 40,  "y": 0,  "w": 40, "h": 40, "source": "static", "colors": {"on": "#00ff00"}},
+    {"name": "static_blue",  "x": 80,  "y": 0,  "w": 40, "h": 40, "source": "static", "colors": {"on": "#0000ff"}},
+    {"name": "page",         "x": 120, "y": 0,  "w": 40, "h": 40, "source": "p", "colors": {"A": "#ff00ff", "B": "#00ffff"}},
+    {"name": "parity",       "x": 160, "y": 0,  "w": 40, "h": 40, "source": "c%2", "colors": {"0": "#000000", "1": "#ffffff"}},
+    {"name": "marker",       "x": 200, "y": 0,  "w": 40, "h": 40, "source": "m", "colors": {"1": "#00a000", "0": "#808080", "x": "#a000a0"}},
+    {"name": "focus",        "x": 240, "y": 0,  "w": 40, "h": 40, "source": "f", "colors": {"i": "#ffff00", "d": "#ff4000", "0": "#404040"}},
+    {"name": "nav",          "x": 280, "y": 0,  "w": 40, "h": 40, "source": "n", "colors": {"N": "#c00000", "R": "#00c0c0", "B": "#0000c0", "P": "#c0c000"}},
+    {"name": "bit0", "x": 0,   "y": 40, "w": 40, "h": 40, "source": "c>>0&1", "colors": {"0": "#000000", "1": "#ffffff"}},
+    {"name": "bit1", "x": 40,  "y": 40, "w": 40, "h": 40, "source": "c>>1&1", "colors": {"0": "#000000", "1": "#ffffff"}},
+    {"name": "bit2", "x": 80,  "y": 40, "w": 40, "h": 40, "source": "c>>2&1", "colors": {"0": "#000000", "1": "#ffffff"}},
+    {"name": "bit3", "x": 120, "y": 40, "w": 40, "h": 40, "source": "c>>3&1", "colors": {"0": "#000000", "1": "#ffffff"}},
+    {"name": "bit4", "x": 160, "y": 40, "w": 40, "h": 40, "source": "c>>4&1", "colors": {"0": "#000000", "1": "#ffffff"}},
+    {"name": "bit5", "x": 200, "y": 40, "w": 40, "h": 40, "source": "c>>5&1", "colors": {"0": "#000000", "1": "#ffffff"}},
+    {"name": "bit6", "x": 240, "y": 40, "w": 40, "h": 40, "source": "c>>6&1", "colors": {"0": "#000000", "1": "#ffffff"}},
+    {"name": "bit7", "x": 280, "y": 40, "w": 40, "h": 40, "source": "c>>7&1", "colors": {"0": "#000000", "1": "#ffffff"}}
+  ]
+}
+</script>
+<script>
+(function () {
+  "use strict";
+  var spec = JSON.parse(document.getElementById("axf-spec").textContent);
+  var page = /(?:^|[?&])p=B(?:&|$)/.test(location.search) ? "B" : "A";
+  var input = document.getElementById("axf-in");
+  var holder = document.getElementById("axf-anchors");
+  var cells = {};
+
+  function hex8(n) { return ("00000000" + (n >>> 0).toString(16)).slice(-8); }
+  function newDocId() {
+    try {
+      var a = new Uint32Array(1);
+      window.crypto.getRandomValues(a);
+      return hex8(a[0]);
+    } catch (e) {
+      return hex8(Math.floor(Math.random() * 4294967296));
+    }
+  }
+  function navKind() {
+    try {
+      var e = performance.getEntriesByType("navigation")[0];
+      if (e && e.type) {
+        return { navigate: "N", reload: "R", back_forward: "B" }[e.type] || "N";
+      }
+    } catch (e1) { /* fall through */ }
+    try {
+      var t = performance.navigation.type;
+      return t === 1 ? "R" : (t === 2 ? "B" : "N");
+    } catch (e2) { return "N"; }
+  }
+  function visible() { return document.visibilityState === "visible" ? 1 : 0; }
+
+  // Runtime-only state. Nothing is persisted: no cookies, no storage.
+  var st = { p: page, d: newDocId(), c: 0, g: 0, n: navKind(), s: 0, x: 0, v: visible(), f: "0", m: "0", h: 0 };
+
+  // Marker state is a classification only; the input text is never stored,
+  // copied into the title, logged or sent anywhere.
+  function readMarker() {
+    var len = input.value.length;
+    st.m = len === 0 ? "0" : (input.value === spec.marker ? "1" : "x");
+  }
+  function readFocus() {
+    var has = document.hasFocus();
+    st.f = has ? (document.activeElement === input ? "i" : "d") : "0";
+  }
+  function sourceKey(src) {
+    if (src === "static") { return "on"; }
+    if (src === "c%2") { return String(st.c % 2); }
+    var m = /^c>>(\d)&1$/.exec(src);
+    if (m) { return String((st.c >> Number(m[1])) & 1); }
+    return String(st[src]);
+  }
+
+  spec.anchors.forEach(function (a) {
+    var el = document.createElement("div");
+    el.style.left = a.x + "px";
+    el.style.top = a.y + "px";
+    el.style.width = a.w + "px";
+    el.style.height = a.h + "px";
+    holder.appendChild(el);
+    cells[a.name] = { el: el, a: a };
+  });
+
+  document.getElementById("axf-page").textContent = "Page " + page;
+  if (page === "B") {
+    document.getElementById("axf-to-b").className = "axf-hidden";
+    document.getElementById("axf-back").className = "";
+  }
+  document.getElementById("axf-back").addEventListener("click", function () { history.back(); });
+
+  var counterEl = document.getElementById("axf-counter");
+  var genEl = document.getElementById("axf-gen");
+  var docEl = document.getElementById("axf-doc");
+
+  function render() {
+    st.v = visible();
+    st.h = history.length;
+    readMarker();
+    readFocus();
+    counterEl.textContent = String(st.c);
+    genEl.textContent = "gen " + st.g;
+    docEl.textContent = "doc " + st.d + " nav " + st.n + " shows " + st.s;
+    Object.keys(cells).forEach(function (k) {
+      var c = cells[k];
+      c.el.style.backgroundColor = c.a.colors[sourceKey(c.a.source)] || "#202020";
+    });
+    var parts = [spec.version];
+    spec.title_fields.forEach(function (k) { parts.push(k + "=" + st[k]); });
+    document.title = parts.join(" ");
+  }
+
+  // Visible generation: advances only when the engine runs animation frames
+  // for a visible document (rAF is suspended for hidden or unpainted tabs).
+  function frame() {
+    if (document.visibilityState === "visible") { st.g += 1; }
+    window.requestAnimationFrame(frame);
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") { st.x += 1; }
+    render();
+  });
+  window.addEventListener("pageshow", function (ev) {
+    if (ev.persisted) { st.s += 1; st.n = "P"; }
+    render();
+  });
+  window.addEventListener("focus", render);
+  window.addEventListener("blur", render);
+  input.addEventListener("focus", render);
+  input.addEventListener("blur", render);
+  input.addEventListener("input", render);
+
+  window.setInterval(function () { st.c += 1; render(); }, spec.tick_ms);
+  window.requestAnimationFrame(frame);
+  render();
+}());
+</script>
+</body>
+</html>

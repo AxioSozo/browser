@@ -1,0 +1,33 @@
+[package]
+name = "native-shell"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "AxioSozo Native shell core without a UI toolkit: navigation record, cover, tabs, restart plans (contract engine-surface-v2 §7.4, §15, §16)"
+
+[lib]
+doctest = false
+
+[features]
+preview-gecko = []
+default = ["history"]
+# History in SQLite (bundled). Off: the browser model without history, to measure what
+# SQLite costs the shell (T2, examples/t2_probe.rs).
+history = ["dep:rusqlite"]
+# Substitution of an existing tab by an already bound candidate in the Mac lab.
+offline-gecko-reopen = []
+
+[dependencies]
+native-engine = { path = "../native-engine" }
+native-surface = { path = "../native-surface" }
+rusqlite = { version = "=0.44.0", default-features = false, features = ["bundled"], optional = true }
+libc = "0.2.177" # caret: the GPUI shell (apps/native/shell-ui) needs >= 0.2.182 via rustix; the root lock stays at 0.2.177
+serde_json = "=1.0.149"
+url = { version = "=2.5.9", default-features = false, features = ["std"] }
+# ASCII-only IDNA for `url` (no ICU4X): see omnibox.rs, a non-ASCII host never loads from
+# the refusal check and is caught by its fallback.
+idna_adapter = "=1.0.0"
+
+[dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }

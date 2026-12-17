@@ -16,3 +16,12 @@ license notices before any binary distribution. No Helium source was imported.
 The source repository is public under MPL-2.0 for original AxioSozo code.
 Upstream files are not relicensed, and no binary release or commercial agreement
 acceptance was performed in this development handoff.
+
+## Native address field
+
+[The native text input](apps/native/shell-ui/src/text_input.rs) adapts
+`examples/input.rs` from [GPUI 0.3.0](https://crates.io/crates/gpui/0.3.0),
+Copyright 2022 - 2025 Zed Industries, Inc. It retains the
+[Apache License, Version 2.0](apps/native/shell-ui/LICENSE-GPUI).
+Local modifications include browser editing actions, styling, focus,
+input method handling and accessibility support.

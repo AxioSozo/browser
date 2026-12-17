@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Page actions</title>
+<link rel="icon" href="/tide.png">
+<style>
+body { margin: 0; color: #233649; font: 20px system-ui; background: #e7eef4; }
+main { position: absolute; top: 60px; left: 80px; width: 360px; }
+main > * { box-sizing: border-box; display: block; height: 60px; line-height: 60px; margin: 20px 0; }
+input { font: inherit; width: 300px; padding: 8px; }
+</style>
+<main><a href="/tide">Tide Almanac</a><input value="Coastline" autofocus><span>Shore and sea</span></main>
+<script>
+const input = document.querySelector("input");
+function record() { document.title = "Selection " + input.selectionStart + "-" + input.selectionEnd; }
+input.addEventListener("select", record);
+document.addEventListener("copy", () => { document.title = "Copied"; });
+</script>

@@ -1,19 +1,14 @@
 # AxioSozo browser foundation
 
-This repository implements Wout's handoff 1. Zen/Gecko remains the application.
+Main runs the native macOS shell. Keep Zen as an isolated rollback path.
 No Electron, external Chromium window, or iframe may count as dual-engine integration.
 Never claim READY unless real macOS E1/E2 pass. Preserve TLS, sandboxing, permissions,
 profiles, accessibility, extensions, and development tools. No live provider calls
 without separate explicit authorization. Never read personal profile data or credentials.
 
-Before builds run `/Users/wout/.local/bin/mount-dev-storage`; run build commands through
-`/Users/wout/.local/bin/dev-external`. Bulky build output, caches and dependencies belong
-on external storage in task-specific directories, never internal /tmp or home.
-This project's active build volume is `/Volumes/AxioSozoBuild`, backed by
-`/Volumes/T9/AxioSozoBuild.sparsebundle`; macOS requires its standard volume mountpoint.
-Call the global dev-external helper followed by `scripts/storage.py exec -- ...`
-so its TMPDIR/Cargo/cache defaults are overridden into this project's T9-backed volume.
-Do not move active data, clean other projects, or detach DevStorage.
+Use ./dev setup and ./dev test through the project storage wrapper.
+Keep caches and test profiles separate from existing builds and user data.
+Never remove other builds, move profiles or install over an existing browser.
 
 Workstreams are explicitly authorized: Zen, CEF, providers, and integration/security.
 Each owns separate paths; integration lead alone owns root dev, shared contracts,

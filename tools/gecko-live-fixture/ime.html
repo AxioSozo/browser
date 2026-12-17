@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y9G8vlTaen/MVNv4V7NhOBPhYE1PkbngNTmm4q/aTvU='; style-src 'sha256-/nMmBXkosX/NZ2O9poHWubsXs5ZG3FxGX1OA99u1pWs='; base-uri 'none'; form-action 'none'">
+<title>Waiting for composition</title>
+<style>
+html,body{margin:0;background:#192438;forced-color-adjust:none}
+div{display:flex;width:320px}
+i{width:40px;height:40px;display:block}
+input{display:block;width:300px;height:44px;margin:40px 0 0 10px}
+</style>
+<div id="marks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="clock" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<input aria-label="Synthetic test" type="text" autocomplete="off" spellcheck="false">
+<script>
+"use strict";
+const key = crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, "0");
+const box = document.querySelector("input");
+const flags = document.getElementById("marks").children;
+const clock = document.getElementById("clock").children;
+const fish = "\ud83d\udc1f";
+const values = ["", "e", "\u00e9", "\u00e9n", "\u00e9\u754c", fish,
+                fish + "x".repeat(1023), fish + "x".repeat(1022) + fish];
+const colors = ["#202020", "#00cc66", "#0066cc", "#cc00cc", "#cc6600", "#00cccc", "#cccc00", "#6600cc"];
+let begin = 0, end = 0, hidden = 0, count = 0, last = -Infinity;
+box.addEventListener("compositionstart", () => begin++);
+box.addEventListener("compositionend", () => end++);
+document.addEventListener("visibilitychange", () => { if (document.hidden) hidden++; });
+function display(now) {
+  if (!document.hidden && now - last >= 100) {
+    last = now;
+    ++count;
+    const value = values.indexOf(box.value);
+    const focus = +(document.activeElement === box);
+    flags[0].style.background = colors[value] || "#ff0000";
+    flags[1].style.background = focus ? "#ffff00" : "#404040";
+    flags[2].style.background = begin !== end ? "#00ff00" : "#0000ff";
+    flags[3].style.background = begin % 2 ? "#ffffff" : "#000000";
+    flags[4].style.background = end % 2 ? "#ffffff" : "#000000";
+    for (let i = 0; i < 8; ++i) {
+      clock[i].style.background = (count >> i) & 1 ? "#ffffff" : "#000000";
+    }
+    document.title = ["AXI1", key, value, focus, begin, end, hidden, count].join(" ");
+  }
+  requestAnimationFrame(display);
+}
+requestAnimationFrame(display);
+</script>

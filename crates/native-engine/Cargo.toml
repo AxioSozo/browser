@@ -1,0 +1,47 @@
+[package]
+name = "native-engine"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "AxioSozo Native engine supervisor: pinned spawn, control channel, event schema, kernel sandbox check, restart (contract engine-surface-v2 §7.4, §15)"
+
+[lib]
+doctest = false
+
+# Test only: an engine host that speaks the control protocol and misbehaves on command.
+# It says `test_hooks: true` in its hello, so a supervisor that does not allow test hosts
+# refuses it (`test_host_in_product`).
+[[bin]]
+name = "axio-fake-host"
+path = "src/bin/axio-fake-host.rs"
+test = false
+
+# Linux: the launcher every host is started through (user, cgroup and mount namespaces for a
+# host in a cgroup; a subreaper host without one). See launcher/main.rs. build.rs also
+# compiles it into OUT_DIR, so that every shell linking this crate finds one.
+[[bin]]
+name = "axio-host-launch"
+path = "launcher/main.rs"
+test = false
+
+[features]
+preview-gecko = []
+# Development tree policies (the fallback, Landlock, no confinement) in a release build. A
+# debug build honours them; a release build without this feature uses the product's
+# (`RequireCgroup`, `Confine::Namespaces`) and says so in the boundary report.
+dev-tree = []
+# Assertions on wall-clock time (load-sensitive): cargo test -p native-engine --features timing-tests
+timing-tests = []
+# Controlled offline macOS lab only, compiled out of all release builds.
+offline-gecko-peers = []
+
+[dependencies]
+libc = "0.2.177" # caret: the GPUI shell (apps/native/shell-ui) needs >= 0.2.182 via rustix; the root lock stays at 0.2.177
+serde = "=1.0.228"
+serde_json = "=1.0.149"
+sha2 = "=0.10.9"
+native-surface = { path = "../native-surface" }
+
+[dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }
