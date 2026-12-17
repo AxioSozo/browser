@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Waiting for fixture</title>
+<style>
+  body { margin: 4rem; font: 20px system-ui; color: #173a32; background: #e2f5ef; }
+</style>
+<h1>Engine storage</h1>
+<p id="result">Waiting for the local check.</p>
+<script>
+// Only a fixed synthetic colour in the two fresh stores of this loopback lab.
+// Never report any stored value. Only classify the two fixture markers.
+(() => {
+  if (location.href !== "http://127.0.0.1:18080/engine-storage.html" || top !== self) return;
+  const engine = navigator.userAgent.includes("Gecko/") ? "gecko" :
+    navigator.userAgent.includes("AppleWebKit/") && !navigator.userAgent.includes("Chrome/") ? "webkit" : "";
+  const name = "axio_gecko_fixture_colour";
+  const colour = engine === "gecko" ? "indigo" : "teal";
+  const cookie = () => document.cookie.split(/;\s*/).filter(x => x.startsWith(name + "="));
+  function run() {
+    if (!engine) return "unexpected engine";
+    const local = localStorage.getItem(name);
+    const values = cookie();
+    const empty = local === null && values.length === 0;
+    const retained = local === colour && values.length === 1 && values[0] === name + "=" + colour;
+    if (!empty && !retained) return "mismatch";
+    if (empty) {
+      localStorage.setItem(name, colour);
+      document.cookie = name + "=" + colour + "; Path=/engine-storage.html; SameSite=Strict";
+    }
+    const after = cookie();
+    if (localStorage.getItem(name) !== colour || after.length !== 1 || after[0] !== name + "=" + colour)
+      return "write failed";
+    return empty ? "fresh" : "retained";
+  }
+  let state;
+  try { state = run(); } catch { state = "unavailable"; }
+  document.getElementById("result").textContent = document.title = "Fixture " + engine + " " + state;
+})();
+</script>

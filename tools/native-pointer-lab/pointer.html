@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/lab-icon.png">
+<title>PL init</title>
+<style>
+  html, body { margin: 0; background: #f4f4f2; color: #111; font: 14px/1.4 system-ui, sans-serif; }
+  #hud { position: sticky; top: 0; z-index: 2; background: #111; color: #0f0; padding: 8px 12px;
+         font: 15px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
+  main { padding: 16px; }
+  #pad { position: relative; height: 600px; border: 3px dashed #555; background: #fff; overflow: hidden; }
+  #pad p { margin: 8px; color: #666; }
+  #dot { position: absolute; left: 0; top: 0; width: 24px; height: 24px; margin: -12px 0 0 -12px;
+         border-radius: 50%; background: #e0218a; pointer-events: none; transform: translate(-100px, -100px); }
+  #dot.down { background: #1a7f37; }
+  label { display: block; margin: 16px 0; }
+  #filler { height: 2400px; background: repeating-linear-gradient(#f4f4f2 0 200px, #e6e6e2 200px 400px); }
+</style>
+</head>
+<body>
+<div id="hud">loading</div>
+<main>
+  <div id="pad"><p>Pointer pad: move, press, drag, wheel here. Dot follows the pointer.</p><div id="dot"></div></div>
+  <label>Focusable field: <input id="field" type="text" autocomplete="off" placeholder="click or Tab here"></label>
+  <p><a href="#bottom">jump to bottom</a> &middot; page is tall so it scrolls normally.</p>
+  <div id="filler"></div>
+  <p id="bottom">bottom</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  // All listeners are passive; nothing calls preventDefault, setPointerCapture,
+  // or changes touch-action/scroll/focus/drag behaviour.
+  var c = { m: 0, p: 0, d: 0, u: 0, w: 0, s: 0, f: 0, b: 0, wf: 0, wb: 0, v: 0 };
+  var last = { x: -1, y: -1, px: -1, py: -1, bt: 0, pt: "-", dy: 0 };
+  var pad = document.getElementById("pad");
+  var dot = document.getElementById("dot");
+  var hud = document.getElementById("hud");
+  var field = document.getElementById("field");
+  var opt = { passive: true };
+  var pending = false;
+
+  function stats() {
+    return "PL m=" + c.m + " p=" + c.p + " d=" + c.d + " u=" + c.u + " w=" + c.w +
+      " s=" + c.s + " f=" + c.f + " b=" + c.b + " wf=" + c.wf + " wb=" + c.wb + " v=" + c.v +
+      " x=" + last.x + " y=" + last.y + " px=" + last.px + " py=" + last.py +
+      " bt=" + last.bt + " pt=" + last.pt + " wdy=" + last.dy +
+      " sy=" + Math.round(window.scrollY) + " vs=" + (document.visibilityState === "visible" ? "v" : "h") +
+      " fo=" + (document.activeElement === field ? "field" : "-");
+  }
+  function render() {
+    pending = false;
+    var s = stats();
+    document.title = s;
+    hud.textContent =
+      "move(no buttons) " + c.m + "   pressed-move " + c.p + "   down " + c.d + "   up " + c.u + "\n" +
+      "wheel " + c.w + "   scroll " + c.s + "   field focus " + c.f + " / blur " + c.b +
+      "   window focus " + c.wf + " / blur " + c.wb + "   visibility " + c.v + "\n" +
+      "client " + last.x + "," + last.y + "   pad " + last.px + "," + last.py +
+      "   buttons " + last.bt + "   type " + last.pt + "   scrollY " + Math.round(window.scrollY) + "\n" + s;
+  }
+  function update() { if (!pending) { pending = true; requestAnimationFrame(render); } }
+  function pos(e) {
+    last.x = Math.round(e.clientX); last.y = Math.round(e.clientY);
+    last.bt = e.buttons; last.pt = e.pointerType || "-";
+    var r = pad.getBoundingClientRect();
+    var px = e.clientX - r.left, py = e.clientY - r.top;
+    if (px >= 0 && py >= 0 && px <= r.width && py <= r.height) {
+      last.px = Math.round(px); last.py = Math.round(py);
+      dot.style.transform = "translate(" + px + "px," + py + "px)";
+    }
+  }
+
+  document.addEventListener("pointermove", function (e) {
+    if (e.buttons) c.p++; else c.m++;
+    pos(e); update();
+  }, opt);
+  document.addEventListener("pointerdown", function (e) { c.d++; pos(e); dot.classList.add("down"); update(); }, opt);
+  document.addEventListener("pointerup", function (e) { c.u++; pos(e); dot.classList.remove("down"); update(); }, opt);
+  document.addEventListener("wheel", function (e) { c.w++; last.dy = Math.round(e.deltaY); update(); }, opt);
+  window.addEventListener("scroll", function () { c.s++; update(); }, opt);
+  field.addEventListener("focus", function () { c.f++; update(); });
+  field.addEventListener("blur", function () { c.b++; update(); });
+  window.addEventListener("focus", function (e) { if (e.target === window) { c.wf++; update(); } });
+  window.addEventListener("blur", function (e) { if (e.target === window) { c.wb++; update(); } });
+  document.addEventListener("visibilitychange", function () { c.v++; update(); });
+  render();
+})();
+</script>
+</body>
+</html>

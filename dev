@@ -1,5 +1,24 @@
 #!/bin/sh
 set -eu
-PROJECT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+cd "$(dirname "$0")"
 export PYTHONDONTWRITEBYTECODE=1
-exec /usr/bin/python3 "$PROJECT_DIR/scripts/dev.py" "$@"
+if [ "${1:-}" = zen ]; then
+  shift
+  unset AXIO_NATIVE_BUILD
+  echo "Legacy mode. Use ./dev zen setup for any Zen rebuild." >&2
+  exec /usr/bin/python3 scripts/dev.py "$@"
+fi
+export AXIO_NATIVE_BUILD=1
+wrapper="$HOME/.local/bin/dev-external"
+if [ -x "$wrapper" ]; then
+  export AXIOSOZO_BUILD_ROOT="${AXIOSOZO_BUILD_ROOT:-/Volumes/AxioSozoBuild/main-native}"
+else
+  export AXIOSOZO_BUILD_ROOT="$PWD/.local/native-build"
+fi
+case "${1:-}" in
+  setup|test|check)
+    set -- python3 scripts/storage.py exec -- python3 -B scripts/native_app.py "$@"
+    if [ -x "$wrapper" ]; then exec "$wrapper" "$@"; fi
+    exec "$@" ;;
+  *) exec python3 -B scripts/native_app.py "$@" ;;
+esac

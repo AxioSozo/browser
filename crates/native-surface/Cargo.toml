@@ -1,0 +1,31 @@
+[package]
+name = "native-surface"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "engine-surface-v2 prototype: wire codec, receiver state machine, Mach/IOSurface and Linux fd transports, 120 Hz bench"
+
+[lib]
+doctest = false
+
+[[bin]]
+name = "surface-bench"
+path = "src/bin/surface_bench.rs"
+test = false
+
+[features]
+# Runs the tests that compare a thread's CPU time with the wall clock (the per-channel CPU
+# cap and the real-time flood bounds). They fail on a loaded machine, so the root
+# workspace run (`cargo test --workspace`, the Zen-side gates) leaves them ignored.
+# Native's own test command turns them on: see README.md.
+timing-tests = []
+
+[dependencies]
+libc = "0.2.177" # caret: the GPUI shell (apps/native/shell-ui) needs >= 0.2.182 via rustix; the root lock stays at 0.2.177
+
+[target.'cfg(target_os = "macos")'.dependencies]
+mach2 = "=0.6.0"
+
+[dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }

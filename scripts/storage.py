@@ -13,8 +13,11 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE = Path('/Volumes/T9/AxioSozoBuild.sparsebundle')
-BUILD_ROOT = Path('/Volumes/AxioSozoBuild')
-MOUNT_SHARED = '/Users/wout/.local/bin/mount-dev-storage'
+VOLUME = Path('/Volumes/AxioSozoBuild')
+NATIVE = os.environ.get('AXIO_NATIVE_BUILD') == '1'
+BUILD_ROOT = Path(os.environ['AXIOSOZO_BUILD_ROOT']) if NATIVE else VOLUME
+MOUNT_TOOL = Path.home() / '.local/bin/dev-external'
+MOUNT_SHARED = Path.home() / '.local/bin/mount-dev-storage'
 
 
 def image_mounts():
@@ -26,6 +29,23 @@ def image_mounts():
 
 
 def mounted():
+    if NATIVE:
+        if not BUILD_ROOT.is_absolute() or BUILD_ROOT.resolve() != BUILD_ROOT:
+            return False
+        if MOUNT_TOOL.is_file() or VOLUME.exists():
+            if not VOLUME.is_mount() or BUILD_ROOT.parent != VOLUME or not BUILD_ROOT.name.startswith('main-'):
+                return False
+            def container(path):
+                raw = subprocess.check_output(['/usr/sbin/diskutil', 'info', '-plist', path], timeout=30)
+                info = plistlib.loads(raw)
+                return info.get('APFSContainerReference') if info.get('MountPoint') == str(path) else None
+            volume = container(VOLUME)
+            if not volume or volume != container(IMAGE.parent):
+                return False
+        elif BUILD_ROOT != ROOT / '.local' / 'native-build':
+            return False
+        BUILD_ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
+        return BUILD_ROOT.is_dir() and BUILD_ROOT.stat().st_uid == os.getuid()
     return BUILD_ROOT.is_mount() and str(BUILD_ROOT) in image_mounts()
 
 
@@ -40,6 +60,10 @@ def report():
 
 
 def ensure():
+    if NATIVE:
+        if not mounted():
+            raise RuntimeError('Native build root unavailable')
+        return report()
     subprocess.run([MOUNT_SHARED], check=True)
     # This lock only serializes this project's image creation/attachment.
     local = ROOT / '.local'

@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8"><title>Side by side</title>
+<style>
+body{font:16px system-ui;margin:0;padding:38px 26px;background:#d7f0e9;color:#0b4e45}
+body[data-engine=chromium]{background:#e2ebff;color:#203e80}
+body[data-engine=gecko]{background:#ffe5cb;color:#792a0f}
+small{font-size:12px;letter-spacing:.13em;text-transform:uppercase}h1{font-size:34px;margin:12px 0}
+output{display:block;font:44px ui-monospace,monospace;margin:48px 0 12px}
+input{border:1px solid currentColor;border-radius:8px;padding:10px;font:inherit;width:100%;box-sizing:border-box;color:inherit;background:#ffffff88}
+</style>
+<small>Local test · live page</small><h1></h1><input aria-label="Test input" value="harbour">
+<output></output><p></p>
+<script>
+const engine='REQUEST_ENGINE', ua=navigator.userAgent;
+const script=navigator.userAgentData||ua.includes('Chrome/')?'chromium':
+  ua.includes('AppleWebKit/')?'webkit':ua.includes('Gecko/')?'gecko':'unknown';
+document.body.dataset.engine=engine;
+document.querySelector('h1').textContent=({webkit:'WebKit',chromium:'Chromium',gecko:'Gecko'})[engine]||'Unknown';
+let frames=0, last=-500;
+function draw(t) {
+  frames++;
+  if(t-last>250) {
+    last=t;
+    document.querySelector('output').textContent=frames;
+    document.querySelector('p').textContent='Animation frames · '+innerWidth+' px';
+    document.title=[engine,script,frames,innerWidth,document.querySelector('input').value].join(' ');
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>

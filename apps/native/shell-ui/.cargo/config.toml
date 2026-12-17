@@ -1,0 +1,6 @@
+# GPUI 0.3 uses std::mem::DropGuard and str::trim_prefix/trim_suffix (gpui-macros, the
+# Linux backend), which are not stable on the repo's pinned Rust 1.99.1. Build with
+# RUSTC_BOOTSTRAP=1 (scripts/native_app.py sets it). Leaving this workaround is a toolchain bump;
+# see README.md.
+[build]
+rustflags = ["-Zcrate-attr=feature(drop_guard)", "-Zcrate-attr=feature(trim_prefix_suffix)", "-Aunused_features"]

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aZCV9vHDR7kMTWM7xbHi04Nqi0cyV9aNk4EK8FmRJio='; style-src 'sha256-axoOeXWrvw51dWTZ0xD5fXqU8MUCTrrQlMgiwaXEXlU='; base-uri 'none'; form-action 'none'">
+<title>Waiting for page geometry</title>
+<style>
+html,body{margin:0;background:#153348;forced-color-adjust:none}
+body{height:4000px}
+#ruler{position:fixed;left:0;top:0;width:90px;height:48px;background:#00b060}
+#tick{width:24px;height:30px}
+#hit{position:fixed;left:160px;top:128px;width:40px;height:44px}
+</style>
+<div id="ruler"><div id="tick"></div></div>
+<button type="button" id="hit">Hit</button>
+<script>
+"use strict";
+const key = crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, "0");
+const tick = document.getElementById("tick");
+let hits = 0, count = 0, last = -Infinity;
+document.getElementById("hit").addEventListener("click", () => hits++);
+function report(now) {
+  if (now - last >= 100) {
+    last = now;
+    tick.style.backgroundColor = ++count % 2 ? "#ffffff" : "#000000";
+    document.title = ["AXZ1", key, innerWidth, Math.round(100 * devicePixelRatio),
+                      hits, Math.round(scrollY), count].join(" ");
+  }
+  requestAnimationFrame(report);
+}
+requestAnimationFrame(report);
+</script>
+</html>

@@ -1,0 +1,37 @@
+[package]
+name = "native-compositor"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "AxioSozo Native compositor: one window, content per tab, the shell's cover and address line (contract engine-surface-v2 §7, §16, §17a)"
+
+[lib]
+doctest = false
+
+[features]
+preview-gecko = []
+offline-gecko-reopen = []
+
+# A demo over the fake engine host (test hosts allowed): an on-screen window on macOS, or
+# offscreen with PPM snapshots.
+[[bin]]
+name = "axio-compositor-demo"
+path = "src/bin/axio-compositor-demo.rs"
+test = false
+
+[dependencies]
+libc = "0.2.177" # caret: the GPUI shell (apps/native/shell-ui) needs >= 0.2.182 via rustix; the root lock stays at 0.2.177
+native-engine = { path = "../native-engine" }
+native-shell = { path = "../native-shell" }
+native-surface = { path = "../native-surface" }
+serde_json = "=1.0.149"
+
+# The Wayland window (pure-Rust client, no libwayland needed at build time).
+[target.'cfg(target_os = "linux")'.dependencies]
+wayland-client = "=0.31.15"
+wayland-protocols = { version = "=0.32.13", features = ["client"] }
+
+# Compiles the macOS CALayer shim (build.rs does nothing on other targets).
+[build-dependencies]
+cc = "=1.2.64"

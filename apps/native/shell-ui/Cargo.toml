@@ -1,0 +1,83 @@
+# AxioSozo Native shell UI (BRIEF D7: GPUI). Its own workspace and lockfile, excluded from
+# the root workspace so GPUI and the host tests can pin different libc versions.
+[workspace]
+
+[package]
+name = "axio-shell-ui"
+version = "0.3.6"
+edition = "2024"
+publish = false
+description = "AxioSozo Native: the GPUI browser window (sidebar, omnibox, one engine surface)"
+
+[lib]
+doctest = false
+
+[[bin]]
+name = "axio-shell-ui"
+path = "src/main.rs"
+required-features = ["gpui"]
+
+[features]
+preview-gecko = ["native-shell/preview-gecko", "native-engine/preview-gecko", "native-compositor/preview-gecko"]
+default = ["gpui"]
+# Off: only the toolkit-free model (focus, keys, menu, easing, frame stats) and the engine
+# glue, so their tests build without GPUI (Linux machines without its -dev packages).
+gpui = ["dep:gpui", "dep:gpui_platform", "dep:unicode-segmentation", "dep:image", "dep:smallvec", "dep:async-channel", "dep:futures-lite"]
+# GPUI's test platform: headless window, AccessKit tree, simulated keys (tests only).
+test-support = ["gpui", "gpui/test-support"]
+# Only used by the local paired window tests. No release engine choice.
+offline-gecko-reopen = ["native-shell/offline-gecko-reopen", "native-engine/offline-gecko-peers", "native-compositor/offline-gecko-reopen"]
+# Linux display backends for GPUI.
+wayland = ["gpui_platform/wayland"]
+x11 = ["gpui_platform/x11"]
+
+[dependencies]
+native-shell = { path = "../../../crates/native-shell" }
+native-engine = { path = "../../../crates/native-engine" }
+native-surface = { path = "../../../crates/native-surface" }
+native-compositor = { path = "../../../crates/native-compositor" }
+serde_json = "=1.0.149"
+# Titles that read as an address (model::looks_like_address): host parsing as native-shell does it, NFKC.
+url = { version = "=2.5.9", default-features = false, features = ["std"] }
+unicode-normalization = "=0.1.26"
+libc = "=0.2.191" # the version the window ships; the native crates are tested against it in the UI gate (README)
+gpui = { version = "=0.3.0", optional = true }
+# runtime_shaders: the Xcode Metal Toolchain component is not installed on every Mac.
+gpui_platform = { version = "=0.3.0", optional = true, features = ["runtime_shaders", "font-kit"] }
+unicode-segmentation = { version = "1", optional = true }
+image = { version = "0.25.1", features = ["png"], optional = true, default-features = false }
+smallvec = { version = "1", optional = true }
+# The idle loop sleeps on the hosts' wakes (T5); both are already GPUI's own dependencies.
+async-channel = { version = "=2.5.0", optional = true }
+futures-lite = { version = "=2.7.0", optional = true }
+
+[build-dependencies]
+cc = "=1.2.64"
+
+[profile.dev]
+debug = 1
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 4
+
+[[test]]
+name = "ui"
+required-features = ["test-support"]
+
+# Review probes (docs/native/findings/m2-gpui-shell-review.md): they fail on 29c685847.
+[[test]]
+name = "review_ui"
+path = "tests/review/probe_ui.rs"
+required-features = ["test-support"]
+
+# Re-check probes (docs/native/findings/m2-gpui-shell-recheck.md), against 451ec84aa.
+[[test]]
+name = "review_recheck"
+path = "tests/review/recheck/probe_recheck.rs"
+required-features = ["test-support"]
+
+[[test]]
+name = "review_engine"
+path = "tests/review/probe_engine.rs"
