@@ -28,6 +28,7 @@
 //! - **Slim.** A small page cache (128 KiB), no memory map, WAL. What this costs the shell
 //!   is measured by `examples/t2_probe.rs` (README).
 
+use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
 use rusqlite::{params, Connection, OptionalExtension};
@@ -37,6 +38,9 @@ use crate::nav::NavCause;
 use crate::origin;
 
 pub use crate::history_types::{Place, Suggestion, Typed};
+
+#[path = "history_top.rs"]
+mod top;
 
 /// A visit cause as stored (the column `cause`).
 fn cause_code(cause: NavCause, typed: Typed) -> i64 {
@@ -70,11 +74,10 @@ CREATE TABLE IF NOT EXISTS visits (
 );
 CREATE INDEX IF NOT EXISTS visits_place_at ON visits(place, at);
 CREATE INDEX IF NOT EXISTS visits_at ON visits(at);
-CREATE INDEX IF NOT EXISTS places_frecency ON places(frecency);
 ";
 
 /// The schema version in `PRAGMA user_version`.
-const SCHEMA_VERSION: i64 = 1;
+const SCHEMA_VERSION: i64 = 2;
 /// Titles are stored at most this long (the control channel's bound, §7.4 rule 7).
 const MAX_TITLE: usize = 1024;
 
@@ -99,6 +102,10 @@ fn private_files(dir: &Path, file: &Path) -> std::io::Result<()> {
 /// One identity's history.
 pub struct History {
     conn: Connection,
+    /// What the text typed so far found, for the next key.
+    typed: RefCell<Option<top::Memo>>,
+    /// Whether the file has the indexes [`top`] reads: not a newer shell's, nor one on a full disk.
+    indexed: bool,
 }
 
 impl History {
@@ -127,11 +134,13 @@ impl History {
         let version: i64 = conn.pragma_query_value(None, "user_version", |r| r.get(0))?;
         if version > SCHEMA_VERSION {
             // A newer shell's file: read it, never change its schema.
-            return Ok(History { conn });
+            return Ok(History { conn, typed: RefCell::default(), indexed: false });
         }
         conn.execute_batch(SCHEMA)?;
-        conn.pragma_update(None, "user_version", SCHEMA_VERSION)?;
-        Ok(History { conn })
+        // The indexes only make suggestions fast: a full disk must not cost the user history itself.
+        let indexed = conn.execute_batch(&top::schema()).is_ok();
+        conn.pragma_update(None, "user_version", if indexed { SCHEMA_VERSION } else { version.max(1) })?;
+        Ok(History { conn, typed: RefCell::default(), indexed })
     }
 
     /// Records the commit `tab` just applied, if it is one that history keeps. Call it on
@@ -188,25 +197,16 @@ impl History {
         if text.is_empty() || limit == 0 {
             return Ok(Vec::new());
         }
-        let pattern = like_escape(&text);
-        // Bounded in the query (a row of megabytes is never read whole), checked after it.
-        let mut statement = self.conn.prepare(
-            "SELECT url, substr(title, 1, 1024), frecency FROM places
-             WHERE visit_count > 0 AND length(CAST(url AS BLOB)) <= 8192 AND (url LIKE '%' || ?1 || '%' ESCAPE '\\' OR lower(title) LIKE '%' || ?1 || '%' ESCAPE '\\')
-             ORDER BY (url LIKE 'http%://' || ?1 || '%' ESCAPE '\\' OR url LIKE 'http%://www.' || ?1 || '%' ESCAPE '\\') DESC,
-                      frecency DESC, last_visit DESC
-             LIMIT ?2",
-        )?;
-        let rows = statement.query_map(params![pattern, (limit as i64).saturating_mul(4)], |r| {
-            Ok(Suggestion {
-                url: r.get(0)?,
-                title: r.get::<_, Option<String>>(1)?.unwrap_or_default(),
-                frecency: r.get(2)?,
-            })
-        })?;
+        let (pattern, want) = (like_escape(&text), limit.saturating_mul(4));
+        // Anything the fast way cannot read (a row another program wrote, an index that is gone) is
+        // left to the query over the whole table, which skips such a row alone.
+        let fast = if self.indexed { top::top(&self.conn, &self.typed, &text, &pattern, want).ok() } else { None };
+        let rows = match fast {
+            Some(rows) => rows,
+            None => self.suggest_by_full_query(&pattern, want)?,
+        };
         let mut out = Vec::new();
-        for row in rows {
-            let Ok(mut row) = row else { continue };
+        for mut row in rows.into_iter().flatten() {
             if !written_by_us(&row.url) {
                 continue;
             }
@@ -219,8 +219,29 @@ impl History {
         Ok(out)
     }
 
+    /// The rows [`top`] gives, by one query over the whole table: for a newer shell's file, and to test against.
+    fn suggest_by_full_query(&self, pattern: &str, want: usize) -> rusqlite::Result<Vec<Option<Suggestion>>> {
+        // Bounded in the query (a row of megabytes is never read whole), checked after it.
+        let mut statement = self.conn.prepare(
+            "SELECT url, substr(title, 1, 1024), frecency FROM places
+             WHERE visit_count > 0 AND length(CAST(url AS BLOB)) <= 8192 AND (url LIKE '%' || ?1 || '%' ESCAPE '\\' OR lower(title) LIKE '%' || ?1 || '%' ESCAPE '\\')
+             ORDER BY (url LIKE 'http%://' || ?1 || '%' ESCAPE '\\' OR url LIKE 'http%://www.' || ?1 || '%' ESCAPE '\\') DESC,
+                      frecency DESC, last_visit DESC, id
+             LIMIT ?2",
+        )?;
+        let rows = statement.query_map(params![pattern, i64::try_from(want).unwrap_or(i64::MAX)], |r| {
+            Ok(Suggestion {
+                url: r.get(0)?,
+                title: r.get::<_, Option<String>>(1)?.unwrap_or_default(),
+                frecency: r.get(2)?,
+            })
+        })?;
+        Ok(rows.map(Result::ok).collect())
+    }
+
     /// Clears all of this identity's history.
     pub fn clear(&mut self) -> rusqlite::Result<()> {
+        *self.typed.get_mut() = None;
         self.conn.execute_batch("DELETE FROM visits; DELETE FROM places;")?;
         // Free pages would still hold the rows (secure_delete zeroes them; vacuum shrinks).
         self.conn.execute_batch("VACUUM;")?;
@@ -465,6 +486,58 @@ mod tests {
     }
 
     use proptest::prelude::*;
+
+    #[test]
+    fn a_foreign_row_or_a_lost_index_costs_that_row_or_time_never_the_answer() {
+        let mut h = History::open_in_memory().unwrap();
+        for n in 0..200 {
+            h.record(&format!("https://a.test/{n}"), NavCause::User, Typed::Yes, n).unwrap();
+        }
+        for n in 0..10 {
+            h.record(&format!("https://zz.test/{n}"), NavCause::Page, Typed::No, n).unwrap();
+        }
+        h.conn.execute("UPDATE places SET last_visit = 'x' WHERE url = 'https://zz.test/3'", []).unwrap();
+        assert_eq!(h.suggest("zz.t", 12).unwrap().len(), 10);
+        h.conn.execute("UPDATE places SET frecency = 'x' WHERE url = 'https://zz.test/3'", []).unwrap();
+        assert_eq!(h.suggest("zz.t", 12).unwrap().len(), 9);
+        h.conn.execute_batch("DROP INDEX places_rank").unwrap();
+        assert_eq!(h.suggest("zz.t", 12).unwrap().len(), 9);
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig { cases: 64, ..ProptestConfig::default() })]
+
+        /// Typing a text, going back, and history changing under the open bar: every key's
+        /// rows are those of the query over the whole table.
+        #[test]
+        fn typed_rows_match_the_full_query(
+            places in proptest::collection::vec((0..8usize, 0..8usize, 0..6usize, 0..5i64), 40..160),
+            keys in proptest::collection::vec((0..14usize, 1..12usize, 0..6usize), 1..12),
+        ) {
+            const HOSTS: [&str; 8] = ["a.test", "www.a.test", "docs.b.test", "www.www.c.test", "b.test", "ab.test", "www.ab.test", "aa.example"];
+            const PATHS: [&str; 8] = ["/", "/a", "/A/B", "/go?to=https://a.test/x", "/web/http://www.b.test/ab", "/r/https://b.test/https://www.ab.test/", "/100%25_x", "/abab"];
+            const TITLES: [&str; 6] = ["", "Ab", "Élan vital", "東京 タワー", "a%b_c", "zz www.a.test"];
+            const TEXTS: [&str; 14] = ["ab.test/", "www.a", "https://www.ab", "://a", "élan", "東京", "a%b_", "zz", "docs.b.test/web/http://www.b.test/ab", "b", "test", "zz www", "/a", "qq"];
+            let mut h = History::open_in_memory().unwrap();
+            for (n, (host, path, title, at)) in places.iter().enumerate() {
+                let url = format!("https://{}{}{}", HOSTS[*host], PATHS[*path], if n % 3 == 0 { format!("?{n}") } else { String::new() });
+                h.record(&url, NavCause::Page, Typed::No, *at).unwrap();
+                h.conn.execute("UPDATE places SET title = ?2 WHERE url = ?1", params![url, TITLES[*title]]).unwrap();
+            }
+            for (text, limit, change) in keys {
+                let text = TEXTS[text];
+                let ends: Vec<usize> = text.char_indices().map(|(i, c)| i + c.len_utf8()).collect();
+                for end in ends.iter().chain(ends.iter().rev().skip(1)) {
+                    let pattern = like_escape(&text[..*end]);
+                    let full = h.suggest_by_full_query(&pattern, limit).unwrap();
+                    prop_assert_eq!(top::top(&h.conn, &h.typed, &text[..*end], &pattern, limit).unwrap(), full, "{:?}", &text[..*end]);
+                    if change == 0 && end % 2 == 0 {
+                        h.record("https://ab.test/new", NavCause::User, Typed::Yes, *end as i64).unwrap();
+                    }
+                }
+            }
+        }
+    }
 
     #[derive(Clone, Debug)]
     enum Op {
