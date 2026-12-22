@@ -1,0 +1,19 @@
+
+CREATE TABLE IF NOT EXISTS places (
+  id INTEGER PRIMARY KEY,
+  url TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL DEFAULT '',
+  visit_count INTEGER NOT NULL DEFAULT 0,
+  typed_count INTEGER NOT NULL DEFAULT 0,
+  last_visit INTEGER NOT NULL DEFAULT 0,
+  frecency REAL NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS visits (
+  id INTEGER PRIMARY KEY,
+  place INTEGER NOT NULL REFERENCES places(id) ON DELETE CASCADE,
+  at INTEGER NOT NULL,
+  cause INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS visits_place_at ON visits(place, at);
+CREATE INDEX IF NOT EXISTS visits_at ON visits(at);
+CREATE INDEX IF NOT EXISTS places_frecency ON places(frecency);
