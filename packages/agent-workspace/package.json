@@ -1,0 +1,20 @@
+{
+  "name": "@axiosozo/agent-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MPL-2.0",
+  "description": "The AxioSozo agent browser for coding agents: MCP server, launcher and command line. No dependencies.",
+  "engines": { "node": ">=20" },
+  "bin": { "axiosozo-agent": "./bin/axiosozo-agent.mjs" },
+  "exports": {
+    "./client": "./src/client.mjs",
+    "./launcher": "./src/launcher.mjs",
+    "./mcp": "./src/mcp.mjs",
+    "./tools": "./src/tools.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "e2e": "node tests/e2e.mjs"
+  }
+}

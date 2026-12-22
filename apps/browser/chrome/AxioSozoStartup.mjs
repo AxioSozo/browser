@@ -332,4 +332,18 @@ async function initialize() {
     else startPage = contexts.startPage ?? null;
   } catch (error) { console.error("AxioSozo: contexts unavailable", error); }
 }
-window.addEventListener("MozBeforeInitialXULLayout", () => { initialize().catch(console.error); }, { once: true });
+// Agent workspace (docs/AGENT_WORKSPACE.md). The module starts only in a profile
+// whose role file says "agent"; in every other profile attachWindow() reads that
+// one small file once per process and does nothing else. It does not depend on
+// the features above and runs even when they are switched off.
+async function attachAgentWorkspace() {
+  if (!Services.prefs.getBoolPref("axiosozo.workspace.enabled", true)) return;
+  if (!window.toolbar?.visible || window.PrivateBrowsingUtils?.isWindowPrivate(window)) return;
+  await (window.delayedStartupPromise ?? new Promise(resolve => window.addEventListener("load", resolve, { once: true })));
+  if (window.closed) return;
+  await optionalModule("workspace/Workspace.sys.mjs")?.Workspace.attachWindow(window);
+}
+window.addEventListener("MozBeforeInitialXULLayout", () => {
+  initialize().catch(console.error);
+  attachAgentWorkspace().catch(console.error);
+}, { once: true });

@@ -386,6 +386,8 @@ def test():
                # Handoff 3 contexts core: DOM-free logic and fixture repositories.
                run(["node", "--test", *sorted(path for path in (ROOT / "packages/contexts/tests").glob("*.test.mjs")
                                              if not path.name.startswith("._"))]),
+               # Agent workspace (docs/AGENT_WORKSPACE.md): tool surface, MCP server, launcher; no browser needed.
+               run(["node", "--test", ROOT / "packages/agent-workspace/tests/unit.test.mjs"]),
                component(CEF, "test-native")]
     if storage.BUILD_ROOT == Path("/Volumes/AxioSozoBuild/workstation"):
         results.append(run([AGENT_SOCKET_PYTHON, "-I", "-S", "-B",
